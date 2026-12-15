@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Snowball.io</title>
+<link rel="icon" href="data:,"/>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#231f20}
+.webgl-content{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000}
+.webgl-content *{border:0;margin:0;padding:0}
+#gameContainer{width:100%;height:100%}
+/* Loading screen: pure CSS, no image assets (the stock Unity template
+   images progressLogo/progressEmpty/progressFull were never shipped with
+   this bundle, so they are not referenced). */
+.webgl-content .logo{display:none}
+.webgl-content .progress{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:18px;width:280px;max-width:70vw;margin-top:70px;background:#3a3235;border-radius:9px;overflow:hidden}
+.webgl-content .progress .empty{display:none}
+.webgl-content .progress .full{height:100%;width:0%;background:#7ec8f7;border-radius:9px}
+#loadTitle{position:absolute;left:0;right:0;top:calc(50% - 70px);text-align:center;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:44px;font-weight:bold;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+#loadTitle small{display:block;font-size:15px;font-weight:normal;letter-spacing:4px;color:#7ec8f7;margin-top:8px}
+#fsBtn{position:fixed;right:14px;bottom:12px;z-index:10;padding:8px 14px;background:rgba(0,0,0,.65);color:#fff;border:1px solid #777;border-radius:6px;font:700 13px Arial,sans-serif;cursor:pointer}
+#fsBtn:hover{background:#4a148c}
+</style>
+<script>
+/* Self-hosted edition: block the stock Unity player's built-in telemetry
+   (config.uca.cloud.unity3d.com / cdp.cloud.unity3d.com) at the XHR/fetch
+   layer. These calls are compiled into the wasm build, are not game assets,
+   and the game runs identically with them failing (verified offline on
+   sibling Unity builds); blocking them here keeps the page at zero external
+   requests even on a network that could reach them. Same-origin game files
+   are untouched. */
+(function () {
+  function isExternal(url) {
+    try { return new URL(url, location.href).origin !== location.origin; }
+    catch (e) { return false; }
+  }
+  var open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    this.__akBlocked = isExternal(url);
+    return open.apply(this, arguments);
+  };
+  var send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send = function () {
+    if (this.__akBlocked) {
+      var self = this;
+      setTimeout(function () { self.dispatchEvent(new Event("error")); }, 0);
+      return;
+    }
+    return send.apply(this, arguments);
+  };
+  if (window.fetch) {
+    var fetch0 = window.fetch;
+    window.fetch = function (input, init) {
+      var url = (typeof input === "string") ? input : (input && input.url);
+      if (url && isExternal(url)) return Promise.reject(new TypeError("blocked external request"));
+      return fetch0.apply(this, arguments);
+    };
+  }
+})();
+</script>
+<script src="templatedata/unityprogress.js"></script>
+<script src="build/sb.js"></script>
+</head>
+<body>
+<div class="webgl-content">
+  <div id="gameContainer"></div>
+  <div id="loadTitle">SNOWBALL.IO<small>LOADING&hellip;</small></div>
+</div>
+<button id="fsBtn" type="button">FULLSCREEN</button>
+<script>
+/* Self-hosted edition: the original launcher was a Turkish "CLICK TO PLAY"
+   page that injected the game HTML into a blob-URL iframe. That design was
+   broken two ways: (1) the gameHTML template literal contained literal
+   closing script tags, which terminate the outer script block during HTML
+   parsing, so the launcher script never ran whole, and (2) relative URLs
+   inside a blob: document cannot resolve to the game files, so nothing ever
+   loaded. Replaced with a direct Unity WebGL embed of the local build. No
+   external URLs remain.
+   The supplied bundle was also missing the two WebAssembly files the build
+   needs (build/sb.wasm.code, build/sb.wasm.framework, both referenced by
+   build/sb.json); they must be restored from the matching upstream build
+   (jsDelivr gh/gertdoro/SQLite4Unity3d@eda39654f6ca782386c5d8c43677a36873fc1319
+   /Example/Assets/js/) before this game can run. The .data file shipped
+   gzip-compressed (UnityWeb) and is used as-is; UnityLoader decompresses it.
+   The stock TemplateData/style.css was NOT shipped: its background-image
+   URLs (progressLogo/progressEmpty/progressFull.png) were never in the
+   bundle, so the loading screen is pure CSS here instead. */
+var gameInstance = UnityLoader.instantiate("gameContainer", "build/sb.json", {
+  onProgress: function (inst, progress) {
+    UnityProgress(inst, progress);
+    window.__unityProgress = progress;
+    if (progress == 1) {
+      var t = document.getElementById("loadTitle");
+      if (t) t.style.display = "none";
+    }
+  },
+  Module: { onRuntimeInitialized: function () { window.__unityReady = true; UnityProgress(gameInstance, "complete"); } }
+});
+document.getElementById("fsBtn").addEventListener("click", function () {
+  var el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen();
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+});
+</script>
+</body>
+</html>

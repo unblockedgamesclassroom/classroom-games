@@ -1,0 +1,30 @@
+// Minimal local PokiSDK stub — no ads, no network, no redirects.
+// Satisfies the game's Poki SDK loader so the game can start offline.
+window.PokiSDK = {
+  init: function () { return Promise.resolve(); },
+  initWithVideoHB: function () { return Promise.resolve(); },
+  commercialBreak: function () { return Promise.resolve(false); },
+  rewardedBreak: function () { return Promise.resolve(false); },
+  getSharableURL: function () { return Promise.reject(new Error('no sharable url')); },
+  setDebug: function () {},
+  gameLoadingStart: function () {},
+  gameLoadingFinished: function () {},
+  gameLoadingProgress: function () {},
+  gameInteractive: function () {},
+  gameplayStart: function () {},
+  gameplayStop: function () {},
+  happyTime: function () {},
+  roundStart: function () {},
+  roundEnd: function () {},
+  muteAd: function () {},
+  disableProgrammatic: function () {},
+  customEvent: function () {},
+  displayAd: function () {},
+  destroyAd: function () {},
+  getLeaderboard: function () { return Promise.resolve([]); },
+  getURLParam: function () { return null; },
+  setPlayerAge: function () {},
+  togglePlayerAdvertisingConsent: function () {},
+  logError: function () {},
+  sendHighscore: function () { return Promise.resolve(); }
+};
