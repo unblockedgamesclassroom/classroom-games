@@ -773,14 +773,24 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         return []
 
     text = None
-    # A locally patched index.html that points loaders at a CDN
-    # (Subway Surfers via jsDelivr) must survive even --force runs;
-    # re-downloading the R2 original silently reverts the CDN route.
-    keep_patched_index = (
+    # Locally patched files must survive even --force runs;
+    # re-downloading the R2 originals silently re-breaks these games.
+    # Subway Surfers (2026-12-15): R2 poki-sdk.js queues init() on a
+    # missing poki-sdk-core file, so the game stalls on the logo;
+    # the repo copy is a resolving stub, master-loader loads it, and
+    # index loads master-loader same-origin. Retro Bowl index carries
+    # a PokiSDK stub (bare reference = ReferenceError on ad breaks).
+    patched_files = {
+        ("subway-surfers", "index.html"),
+        ("subway-surfers", "master-loader.js"),
+        ("subway-surfers", "poki-sdk.js"),
+        ("retro-bowl", "index.html"),
+    }
+    keep_patched = (game.slug, rel) in patched_files or (
         rel == "index.html" and dest.is_file()
         and b"cdn.jsdelivr.net" in dest.read_bytes()[:65536])
     if dest.is_file() and dest.stat().st_size > 0 and (
-            not args.force or keep_patched_index):
+            not args.force or keep_patched):
         gzip_unityweb(dest)
         size = dest.stat().st_size
         with game.lock:
