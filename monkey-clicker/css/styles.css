@@ -1,0 +1,153 @@
+body {
+	background-color: pink;
+	touch-action: manipulation;
+}
+
+html {
+	touch-action: manipulation;
+}
+
+#cursorImage:active {
+	transform: scale(.9);
+}
+
+#fourthColumn,
+#fifthColumn,
+#sixthColumn {
+	visibility: hidden;
+}
+
+.upgrades {
+	background-color: #5144c7;
+	border-radius: 28px;
+	border: 1px solid #2218ab;
+	display: inline-block;
+	cursor: pointer;
+	color: #ffffff;
+	font-family: Courier New;
+	font-size: 17px;
+	font-weight: bold;
+	padding: 16px 31px;
+	text-decoration: none;
+	text-shadow: 0px 1px 0px #2d2766;
+}
+
+.upgrades:hover {
+	background-color: #392abf;
+}
+
+.upgrades:active {
+	position: relative;
+	top: 1px;
+}
+
+.row {
+	border: 0;
+	font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
+#wrapper {
+	padding: 25px;
+	font-style: bold;
+	display: inline-block;
+}
+
+#navBar {
+	background-color: lightpink !important;
+	border-bottom: 3px solid black;
+}
+
+#cursorCount {
+	font-size: 20px;
+	font-family: Courier New;
+}
+
+#w3-button {
+	position: fixed !important;
+	left: 5px;
+	top: 5px;
+}
+
+#ascend {
+	background-color: #5144c7;
+	border-radius: 14px;
+	border: 1px solid #2218ab;
+	display: inline-block;
+	cursor: pointer;
+	color: #ffffff;
+	font-family: Courier New;
+	font-size: 14px;
+	font-weight: bold;
+	padding: 8px 16px;
+	text-decoration: none;
+	text-shadow: 0px 1px 0px #2d2766;
+}
+
+#ascend:disabled {
+	background-color: #a19ec2;
+	border: 1px solid #a19ec2;
+}
+
+#firstColumn,
+#secondColumn,
+#thirdColumn,
+#fourthColumn,
+#fifthColumn {
+	border-right: 3px solid black;
+}
+
+#alert {
+	position: absolute;
+	width: 50%;
+	height: 50%;
+	text-align: center;
+	left: 50%;
+	top: 50%;
+	-webkit-transform: translate(-50%, -50%);
+	transform: translate(-50%, -50%);
+	animation: fade 3s normal forwards ease-in-out;
+	animation-delay: 5s;
+	animation-iteration-count: 1;
+	display: none;
+}
+
+@keyframes fade {
+
+
+	0% {
+		opacity: 100%;
+	}
+	100% {
+		opacity: 0%;
+		visibility: hidden;
+	}
+}
+
+#reset {
+	margin-top: 10px;
+}
+/* Mirror patch (mobile fix, 2026-12-08): stack the three columns on narrow
+   screens so the 256px monkey, upgrade buttons and autoclicker buttons no
+   longer overlap and the monkey stays fully tappable. */
+@media (max-width: 700px) {
+	#firstColumn, #secondColumn, #thirdColumn {
+		flex: 0 0 100% !important;
+		max-width: 100% !important;
+		border-right: 0 !important;
+		border-bottom: 3px solid black;
+	}
+	#cursorImage {
+		width: 220px !important;
+		height: 220px !important;
+	}
+	.upgrades {
+		padding: 12px 18px;
+		font-size: 15px;
+	}
+	#wrapper {
+		padding: 10px;
+	}
+	#navBar {
+		padding-top: 42px;
+	}
+}
