@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>ZombsClone.io — 2D Battle Royale</title>
+<meta name="description" content="Open-source ZombsRoyale.io clone: solo + P2P online with bots, shrinking gas, loot tiers, plane drops." />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="bgDecor" aria-hidden="true"><span>🌳</span><span>📦</span><span>💛</span><span>🔫</span><span>🌳</span><span>📦</span><span>🪂</span><span>🌳</span></div>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="killfeed"></div>
+  <div id="topbar">
+    <div id="zoneTimer">Starting in 10</div>
+    <div id="aliveBox"><span id="aliveIcon">🎯</span> <span id="aliveCount">100</span> <span id="killCount">0 Kills</span></div>
+    <div id="netStat" class="hidden"></div>
+  </div>
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="fps">60fps</div>
+  <div id="interactTip" class="hidden">Press <b>E</b> to pick up</div>
+  <div id="centerMsg" class="hidden"></div>
+  <div id="bottombar">
+    <div id="playerCard"><div id="pname">Prodigy</div><div id="hpbar"><div id="hpfill"></div><div id="shieldfill"></div></div><div id="healRow"></div></div>
+    <div id="slots"></div>
+    <div id="ammoBox"><div id="ammoIcon">🎯</div><div id="ammoCount">∞</div><div id="nades">…</div></div>
+  </div>
+  <div id="chatLog"></div>
+  <div id="chatBox" class="hidden"><input id="chatInput" maxlength="60" autocomplete="off" placeholder="Say something…  (Enter = send, Esc = cancel)" /></div>
+  <div id="stickL" class="stick hidden"><div class="nub"></div></div>
+  <div id="stickR" class="stick hidden"><div class="nub"></div></div>
+</div>
+
+<!-- Menu -->
+<div id="menu">
+  <div class="menu-inner">
+    <h1>ZOMBS<span>CLONE</span>.IO</h1>
+    <div class="badges"><span>👥 100-player</span><span>🎁 Chest loot</span><span>🪂 Plane drops</span><span>🕊️ Grace zone</span></div>
+    <p class="sub">Open-source 2D battle royale — loot chests, dodge the gas, be the last one standing.</p>
+    <div id="account">
+      <div id="authForm">
+        <div class="auth-grid">
+          <input id="authUser" maxlength="14" placeholder="Username (3–14, a-z 0-9 _)" autocomplete="username" />
+          <input id="authPass" type="password" maxlength="64" placeholder="Password (4+ chars)" autocomplete="current-password" />
+        </div>
+        <div class="auth-row">
+          <button id="loginBtn">Login</button>
+          <button id="regBtn">Register</button>
+        </div>
+        <div id="authMsg"></div>
+        <div class="auth-hint">Accounts live in this browser (localStorage). Or play as guest below.</div>
+      </div>
+      <div id="userChip" class="hidden">
+        <span id="userDot"></span>
+        <b id="userName"></b>
+        <span id="userStats"></span>
+        <button id="colorBtn" title="New body color">🎨</button>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <input id="nick" maxlength="14" placeholder="Enter name…" value="Prodigy" />
+    <div class="modes">
+      <button data-mode="solo" class="mode active">👤 Solo</button>
+      <button data-mode="duo" class="mode">👥 Duo</button>
+      <button data-mode="squad" class="mode">👪 Squad</button>
+    </div>
+    <div class="play-row">
+      <button id="botsBtn">🤖 PLAY VS BOTS<small>offline • instant • up to 100 bots</small></button>
+      <button id="onlineBtn">🌐 PLAY ONLINE<small>real players only • no bots • free-for-all</small></button>
+    </div>
+    <div id="onlineBox" class="hidden">
+      <div id="onlineStatus">Searching…</div>
+      <button id="cancelOnlineBtn">Cancel</button>
+    </div>
+    <div class="srv-row">
+      <span>🌐 Server</span>
+      <input id="srvUrl" maxlength="80" placeholder="wss://zombsclone-server.onrender.com" autocomplete="off" />
+      <button id="srvTestBtn" title="Check the server is reachable">Test</button>
+    </div>
+    <div id="srvMsg"></div>
+    <div class="modes-note">Solo/Duo/Squad team sizes apply to bots mode. Online is humans-only free-for-all: no bots, starts 30s after 2+ players join, tighter zone so you actually meet.</div>
+    <details class="help">
+      <summary>How to play</summary>
+      <div><b>WASD</b> move • <b>Mouse</b> aim • <b>Click/Space</b> shoot • <b>R</b> reload • <b>E</b> open chests & loot • <b>1-4</b> weapons • <b>Q</b> bandage • <b>X</b> shield/medkit • <b>M</b> big map • <b>Enter</b> chat — all keys work online too (reload/heal/switch included)</div>
+      <div>Drop from the plane with <b>Space / F</b>, steer your parachute with <b>WASD</b> — you can't shoot until you land. Guns come <b>only</b> from 🎁 basic and 💛 golden chests — check houses!</div>
+    </details>
+    <div class="foot">MIT • <span id="buildTag">v136</span> • open-source battle royale inspired by ZombsRoyale.io</div>
+  </div>
+</div>
+
+<div id="deathScreen" class="hidden">
+  <div class="menu-inner">
+    <h2 id="deathTitle">#12 of 87</h2>
+    <p id="deathSub">Eliminated by xX_sniper_Xx</p>
+    <button id="againBtn">PLAY AGAIN</button>
+    <button id="menuBtn" class="ghost">MENU</button>
+  </div>
+</div>
+
+<div id="winBanner" class="hidden"><div id="winText">WINNER WINNER!</div><div id="winSub">#1 Victory Royale</div><div class="endBtns"><button id="winAgainBtn">PLAY AGAIN</button><button id="winHomeBtn">HOME</button></div></div>
+
+<script type="module" src="src/main.js?v=136"></script>
+</body>
+</html>
