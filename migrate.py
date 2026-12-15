@@ -21,6 +21,7 @@ committed file is never a truncated download.
 """
 
 import argparse
+import gzip
 import json
 import posixpath
 import queue
@@ -516,6 +517,36 @@ def fetch(url, dest, timeout, retries):
     return f"error: {last_error}", 0, None
 
 
+def gzip_unityweb(dest):
+    """R2/Cloudflare serves .unityweb decompressed to the crawler, but
+    UnityLoader expects gzip-marked unityweb and GitHub Pages sends no
+    Content-Encoding, so raw files are 3x larger and stall on slow
+    networks. Re-gzip raw .unityweb in place; return new size or None."""
+    if not dest.name.endswith(".unityweb") or not dest.is_file():
+        return None
+    with open(dest, "rb") as fh:
+        magic = fh.read(2)
+    if magic == b"\x1f\x8b":
+        return None
+    part = dest.with_name(dest.name + ".gzpart")
+    # Compress, then splice in Unity marker header comment.
+    tmp = dest.with_name(dest.name + ".gztmp")
+    with open(dest, "rb") as src, open(tmp, "wb") as raw, gzip.GzipFile(
+            filename="", mode="wb", compresslevel=6, fileobj=raw) as dst:
+        while True:
+            chunk = src.read(1024 * 1024)
+            if not chunk:
+                break
+            dst.write(chunk)
+    data = tmp.read_bytes()
+    tmp.unlink()
+    header = (b"\x1f\x8b\x08\x10\x00\x00\x00\x00\x00\x03"
+              b"UnityWeb Compressed Content (gzip)\x00")
+    part.write_bytes(header + data[10:])
+    part.replace(dest)
+    return dest.stat().st_size
+
+
 def read_existing_text(path):
     if ext_of(path.name) not in PARSE_EXTS:
         return None
@@ -539,6 +570,7 @@ def process_file(game, rel, fallback_rel, is_probe, args):
 
     text = None
     if dest.is_file() and dest.stat().st_size > 0 and not args.force:
+        gzip_unityweb(dest)
         size = dest.stat().st_size
         with game.lock:
             game.present[rel] = size
@@ -574,6 +606,9 @@ def process_file(game, rel, fallback_rel, is_probe, args):
             with game.lock:
                 game.errors.append({"path": rel, "error": status})
             return []
+        new_size = gzip_unityweb(dest)
+        if new_size:
+            size = new_size
         with game.lock:
             game.present[rel] = size
             game.fetched += 1
