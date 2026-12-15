@@ -2,8 +2,8 @@
  {
   "slug": "subway-surfers",
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/subway-surfers/",
-  "expected_files": 76,
-  "expected_bytes": 18105765
+  "expected_files": 11,
+  "expected_bytes": 27330787
  },
  {
   "slug": "run-3",
@@ -32,8 +32,8 @@
  {
   "slug": "retro-bowl",
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/retro-bowl/",
-  "expected_files": 35,
-  "expected_bytes": 4304051
+  "expected_files": 43,
+  "expected_bytes": 8534272
  },
  {
   "slug": "tower-square",

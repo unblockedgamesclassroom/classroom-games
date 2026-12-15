@@ -287,6 +287,31 @@ def extract_runtime_refs(text):
             r"""\bfile:\s*["']([\w-]+)["']""", text)))[:50]
         refs += [directory + stem + suffix for stem in stems]
 
+    # GameMaker HTML5 (Retro Bowl): sound table entries
+    # (_61:"snd_click") load at runtime as <html5game-dir>/<stem>.ogg
+    # (or .mp3), and localisation loads as
+    # "Language"+code+".txt" / "Language"+code+"_"+mode+".txt"
+    # (code US/JP, mode FR/CO/QB) built by concatenation, so no quoted
+    # filename exists to crawl. Missing LanguageUS.txt shipped raw
+    # @UI_* keys on GitHub Pages; missing snd_*.ogg shipped silent.
+    if "GameMaker" in text or "html5game" in text:
+        gm_dir = "html5game/"
+        m = re.search(r'_Vl:\s*"([\w./-]+)"', text)
+        if m:
+            gm_dir = m.group(1).strip("/") + "/"
+        stems = sorted(set(re.findall(r'_61:\s*"([\w-]+)"', text)))
+        refs += [gm_dir + s + ".ogg" for s in stems]
+        probes += [gm_dir + s + ".mp3" for s in stems]
+        if '"Language"' in text:
+            for code in ("US", "JP"):
+                # LanguageJP.txt is absent on the R2 source itself;
+                # only the default US file is a hard reference.
+                (refs if code == "US" else probes).append(
+                    gm_dir + "Language" + code + ".txt")
+                for mode in ("FR", "CO", "QB"):
+                    probes.append(
+                        gm_dir + "Language" + code + "_" + mode + ".txt")
+
     # Construct 3 data.json: ["music",[["audio/webm; codecs=opus",
     # ".webm",243390]],false] under the "media/" project string.
     if '"project"' in text and '"media/"' in text:
@@ -295,6 +320,63 @@ def extract_runtime_refs(text):
             for ext in sorted(set(re.findall(
                     r"""","(\.(?:webm|ogg|m4a|mp3|wav))",\d+""", window))):
                 refs.append("media/" + m.group(1) + ext)
+
+    # Phaser list classes (Basketball Stars / MadPuffers): asset keys
+    # live in minified classes
+    #   t.Interface="interface",...,t.preloadList=[t.Preloader],
+    #   t.list=[t.Interface,t.Gameplay,t.Achiev,t.Preloader]
+    # and the loader builds paths per class, e.g.
+    #   Atlases.list.forEach(function(t){load.atlas(t,
+    #     "assets/atlases/"+i+t+".png","assets/atlases/"+i+t+".json")})
+    #   Sounds.list.forEach(...["assets/sound/"+t+".ogg",...".mp3"])
+    # with i="x"+GAME_SCALE+"/" (GAME_SCALE=1).  Which stem set belongs
+    # to which loader template is not recoverable from the minified
+    # module graph, so cross stem sets x templates as bounded probes:
+    # real files download, wrong pairings 404 as probes, never as
+    # missing references.
+    if "preloadList" in text:
+        stem_sets = []
+        for m in re.finditer(
+                r"""\.preloadList=\[([^\]]{0,500})\],(\w)\.list=\[([^\]]{0,1000})\]""",
+                text):
+            var = m.group(2)
+            window = text[max(0, m.start() - 3000):m.start()]
+            # Assignments for this class follow its constructor's
+            # "return"; earlier text is the previous module.
+            window = window.rsplit("return ", 1)[-1]
+            assigns = dict(re.findall(
+                r"\b" + var + r"""\.([\w$]+)=["']([\w./-]{1,80})["']""",
+                window))
+            props = re.findall(
+                r"\b" + var + r"\.([\w$]+)", m.group(1) + " " + m.group(3))
+            stems = [assigns[p] for p in props if p in assigns]
+            if stems and stems not in stem_sets:
+                stem_sets.append(stems)
+        if stem_sets:
+            scale_m = re.search(r"GAME_SCALE\s*=\s*(\d+(?:\.\d+)?)", text)
+            scale = "x" + (scale_m.group(1) if scale_m else "1") + "/"
+            templates = set()
+            for m in re.finditer(
+                    r"""["']([\w./-]+/)["']\s*\+\s*[\w$.]+\s*\+"""
+                    r"""\s*(?:[\w$.]+\s*\+\s*)?["'](\.[a-z0-9]{2,5})["']""",
+                    text):
+                directory, suffix = m.groups()
+                if not directory.lower().startswith(TOKEN_DIRS):
+                    continue
+                # "assets/atlases/"+i+t+".png": two vars between dir
+                # and suffix means the first is the scale segment.
+                two_vars = bool(re.search(
+                    r"""["']""" + re.escape(directory) +
+                    r"""["']\s*\+\s*[\w$.]+\s*\+\s*[\w$.]+\s*\+""",
+                    text[m.start():m.end()]))
+                templates.add((directory + (scale if two_vars else ""),
+                               suffix))
+            all_stems = sorted({s for stems in stem_sets for s in stems
+                                if "/" not in s})[:200]
+            for directory, suffix in sorted(templates)[:20]:
+                probes += [directory + stem + suffix
+                           for stem in all_stems]
+            probes = probes[:800]
 
     return refs, probes
 
@@ -491,13 +573,20 @@ def safe_relpath(url, prefix_url):
     return norm
 
 
-def probe_candidates(relpaths):
+def probe_candidates(relpaths, slug=""):
     """Extra files to try, only where referenced patterns suggest them.
 
     No brute forcing: each probe is a sibling implied by a file that was
     actually referenced.
     """
-    probes = {"catalog-cover.webp", "favicon.ico"}
+    probes = {"catalog-cover.webp", "catalog-cover.png", "favicon.ico",
+              "favicon.png"}
+    if slug:
+        # Unreferenced package cover named after the game
+        # (Basketball Stars: assets/images/basketball-stars.png).
+        probes |= {slug + ".png", "assets/images/" + slug + ".png",
+                   "assets/images/" + slug + ".webp",
+                   "assets/images/" + slug + ".jpg"}
     have = set(relpaths)
     for rel in relpaths:
         directory, _, name = rel.rpartition("/")
@@ -684,7 +773,14 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         return []
 
     text = None
-    if dest.is_file() and dest.stat().st_size > 0 and not args.force:
+    # A locally patched index.html that points loaders at a CDN
+    # (Subway Surfers via jsDelivr) must survive even --force runs;
+    # re-downloading the R2 original silently reverts the CDN route.
+    keep_patched_index = (
+        rel == "index.html" and dest.is_file()
+        and b"cdn.jsdelivr.net" in dest.read_bytes()[:65536])
+    if dest.is_file() and dest.stat().st_size > 0 and (
+            not args.force or keep_patched_index):
         gzip_unityweb(dest)
         size = dest.stat().st_size
         with game.lock:
@@ -813,7 +909,7 @@ def crawl(games, args):
         for game in games:
             if not game.index_ok or game.skipped_game:
                 continue
-            for rel in probe_candidates(sorted(game.present)):
+            for rel in probe_candidates(sorted(game.present), game.slug):
                 submit(game, rel, None, True)
         drain()
 

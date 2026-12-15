@@ -2085,9 +2085,13 @@ var UnityLoader = UnityLoader || {
               o = n.open("/idbfs-test");
           o.onerror = function(e) {
               e.preventDefault(), r()
+          }, o.onblocked = function() {
+              r()
           }, o.onsuccess = function() {
               o.result.close(), r(n)
-          }
+          }, setTimeout(function() {
+              r()
+          }, 3000)
       } catch (e) {
           r()
       }
