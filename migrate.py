@@ -44,6 +44,7 @@ KNOWN_EXTS = {
     "atlas", "skel", "pck", "bundle", "swf", "ico", "cur",
     "manifest", "properties", "lang", "level", "map", "babylon",
     "gltf", "glb", "fnt", "tmx", "tsx", "csv", "ini", "ktx", "basis",
+    "simple", "3ds", "obj", "sfd",
 }
 
 # Extensions whose contents are scanned for further references.
@@ -82,7 +83,7 @@ UNITY_KEY_RE = re.compile(
 )
 # Quoted strings; filtered afterwards by extension.  Covers JS, JSON,
 # inline scripts in HTML, Construct/Godot/Unity config blobs, etc.
-QUOTED_RE = re.compile(r"""(?:"([^"\\\n]{1,512})"|'([^'\\\n]{1,512})'|`([^`\\$]{1,512})`)""")
+QUOTED_RE = re.compile(r"""(?:"([^"\\\n]{0,512})"|'([^'\\\n]{0,512})'|`([^`\\$]{0,512})`)""")
 
 SKIP_SCHEMES = ("data:", "blob:", "javascript:", "mailto:", "tel:", "about:", "#")
 
@@ -184,6 +185,114 @@ def _template_candidates(text, prefix, suffix):
         if len(values) > MAX_TEMPLATE_EXPANSIONS:
             return []
     return [prefix + v + suffix for v in sorted(values)][:MAX_TEMPLATE_EXPANSIONS]
+
+
+def extract_runtime_refs(text):
+    """Files built at runtime from stems + suffix/dir evidence in-file.
+
+    Returns (refs, probes): exact-pattern refs, plus lower-confidence
+    stem x extension cross-products that should only be probed.
+    Covers e.g. Cookie Clicker (Loader.domain="img/", base:"farm" with
+    art.base+".png"/+"Background.png", pic:"milkPlain"/"bgBlue",
+    choose(grandmaList)+".png", sounds:[...] with "snd/"+sounds[i]+".mp3",
+    file:"FR" with "loc/"+lang+".js", "snd/pop"+Math.floor(...*3+1)+".mp3")
+    and Construct 3 data.json audio (["music",[["audio/webm",".webm",N]]]
+    under "media/").
+    """
+    refs, probes = [], []
+    domain_m = re.search(r"""\.domain\s*=\s*["']([\w./-]+/)["']""", text)
+    domain = domain_m.group(1) if domain_m else ""
+
+    # "prefix" + choose([1,2]) / Math.floor(Math.random()*N+1) /
+    # (cond ? "a" : "b") + ".ext"
+    for m in re.finditer(
+            r"""(?:"(?P<prefix_a>[^"\n]{0,160})"|'(?P<prefix_b>[^'\n]{0,160})')\s*\+\s*"""
+            r"""(?:choose\(\[(?P<nums>[\d,\s]+)\]\)"""
+            r"""|Math\.floor\(Math\.random\(\)\s*\*\s*(?P<count>\d+)"""
+            r"""(?:\s*\+\s*(?P<lo>\d+))?\)"""
+            r"""|\([^()]*\?\s*["'](?P<ta>[\w-]+)["']\s*:\s*["'](?P<tb>[\w-]+)["']\s*\))"""
+            r"""\s*\+\s*["'](?P<suffix>\.[a-z0-9]{2,5})[^"'\n]{0,80}["']""", text):
+        prefix = m.group("prefix_a") or m.group("prefix_b") or ""
+        if "url(" in prefix:
+            prefix = prefix.rsplit("url(", 1)[1]
+        if not re.fullmatch(r"[\w./-]*", prefix):
+            continue
+        if m.group("nums"):
+            values = [v.strip() for v in m.group("nums").split(",") if v.strip()]
+        elif m.group("count"):
+            lo = int(m.group("lo") or 0)
+            if int(m.group("count")) > 20:
+                continue
+            values = [str(n) for n in range(lo, lo + int(m.group("count")))]
+        else:
+            values = [m.group("ta"), m.group("tb")]
+        refs += [prefix + v + m.group("suffix") for v in values]
+
+    # base:"farm" + art.base + ".png" / "Background.png"
+    base_suffixes = sorted(set(re.findall(
+        r"""\.base\s*\+\s*["']([\w.-]*\.[a-z0-9]{2,5})["']""", text)))
+    if base_suffixes:
+        for stem in sorted(set(re.findall(
+                r"""\bbase:\s*["']([\w-]+)["']""", text)))[:200]:
+            refs += [domain + stem + suffix for suffix in base_suffixes]
+
+    # pic:"milkPlain" (pic += ".png") / pic:"bgBlue" (bg + ".jpg"):
+    # stem is exact, extension pairing is not, so probe both.
+    pic_suffixes = sorted(set(re.findall(
+        r"""\.(?:pic|bg)\s*\+?=\s*["'](\.[a-z0-9]{2,5})["']""", text))
+        | set(re.findall(
+            r"""\.bg\s*\+\s*["'](\.[a-z0-9]{2,5})["']""", text)))
+    if pic_suffixes:
+        for stem in sorted(set(re.findall(
+                r"""\bpic:\s*["']([\w-]+)["']""", text)))[:200]:
+            probes += [domain + stem + suffix for suffix in pic_suffixes]
+
+    # choose(list) + ".png" where list=[...]; list.push("stem")
+    for m in re.finditer(
+            r"""choose\(\s*(\w+)\s*\)\s*\+\s*["'](\.[a-z0-9]{2,5})["']""", text):
+        var, suffix = m.group(1), m.group(2)
+        window = text[max(0, m.start() - 4000):m.start()]
+        stems = set(re.findall(
+            r"""\b""" + var + r"""\.push\(\s*["']([\w-]+)["']""", window))
+        init = None
+        for init in re.finditer(
+                r"""\b""" + var + r"""\s*=\s*\[([^\]]{0,2000})\]""", window):
+            pass  # last assignment before choose() wins
+        if init:
+            stems |= set(re.findall(r"""["']([\w-]+)["']""", init.group(1)))
+        refs += [domain + stem + suffix for stem in sorted(stems)[:200]]
+
+    # "dir/" + expr.prop[i] + ".ext" with prop: ["stem", ...]
+    for m in re.finditer(
+            r"""["']([\w./-]+/)["']\s*\+\s*[\w$.]+\.(\w+)\[[^\]]+\]"""
+            r"""\s*\+\s*["'](\.[a-z0-9]{2,5})["']""", text):
+        directory, prop, suffix = m.groups()
+        array = re.search(
+            r"""\b""" + prop + r"""\s*[:=]\s*\[([^\]]{0,8000})\]""", text)
+        if array:
+            uncommented = re.sub(r"//[^\n]*", "", array.group(1))
+            stems = re.findall(r"""["']([\w-]+)["']""", uncommented)
+            refs += [directory + stem + suffix for stem in stems[:200]]
+
+    # "loc/" + lang + ".js" with file:"FR" values
+    for m in re.finditer(
+            r"""["']([\w./-]+/)["']\s*\+\s*(?:lang|language|file|code)"""
+            r"""\s*\+\s*["'](\.[a-z0-9]{2,5})(?:\?[^"']*)?["']""", text):
+        directory, suffix = m.groups()
+        stems = sorted(set(re.findall(
+            r"""\bfile:\s*["']([\w-]+)["']""", text)))[:50]
+        refs += [directory + stem + suffix for stem in stems]
+
+    # Construct 3 data.json: ["music",[["audio/webm; codecs=opus",
+    # ".webm",243390]],false] under the "media/" project string.
+    if '"project"' in text and '"media/"' in text:
+        for m in re.finditer(r"""\["([\w-]+)",\[\["audio/""", text):
+            window = text[m.start():m.start() + 300]
+            for ext in sorted(set(re.findall(
+                    r"""","(\.(?:webm|ogg|m4a|mp3|wav))",\d+""", window))):
+                refs.append("media/" + m.group(1) + ext)
+
+    return refs, probes
 
 
 def extract_refs(text, ext):
@@ -384,7 +493,7 @@ def probe_candidates(relpaths):
     No brute forcing: each probe is a sibling implied by a file that was
     actually referenced.
     """
-    probes = set()
+    probes = {"catalog-cover.webp", "favicon.ico"}
     have = set(relpaths)
     for rel in relpaths:
         directory, _, name = rel.rpartition("/")
@@ -412,9 +521,11 @@ def probe_candidates(relpaths):
         prefix = (directory + "/") if directory else ""
         seeds = []
         if name == "c2runtime.js":
-            seeds = ["data.js", "offline.js", "appmanifest.json"]
-        elif name in ("c3runtime.js", "main.js") and "scripts" in directory:
-            seeds = ["data.json", "offline.json", "appmanifest.json"]
+            seeds = ["data.js", "offline.js", "appmanifest.json",
+                     "../data.js", "../offline.js"]
+        elif name in ("c3runtime.js", "main.js", "scripts.js"):
+            seeds = ["data.json", "offline.json", "appmanifest.json",
+                     "../data.json", "../offline.json", "../appmanifest.json"]
         elif name.endswith(".loader.js"):
             stem = name[: -len(".loader.js")]
             seeds = [stem + ".data", stem + ".framework.js", stem + ".wasm",
@@ -532,7 +643,7 @@ def gzip_unityweb(dest):
     # Compress, then splice in Unity marker header comment.
     tmp = dest.with_name(dest.name + ".gztmp")
     with open(dest, "rb") as src, open(tmp, "wb") as raw, gzip.GzipFile(
-            filename="", mode="wb", compresslevel=6, fileobj=raw) as dst:
+            filename="", mode="wb", compresslevel=9, fileobj=raw) as dst:
         while True:
             chunk = src.read(1024 * 1024)
             if not chunk:
@@ -619,7 +730,11 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         return []
     discovered = []
     base_url = url
-    for raw in extract_refs(text, ext_of(rel)):
+    runtime_refs, runtime_probes = extract_runtime_refs(text)
+    tagged = [(raw, False) for raw in extract_refs(text, ext_of(rel))]
+    tagged += [(raw, False) for raw in runtime_refs]
+    tagged += [(raw, True) for raw in runtime_probes]
+    for raw, is_runtime_probe in tagged:
         ref = clean_ref(raw)
         if ref is None:
             continue
@@ -632,7 +747,7 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         fallback_rel2 = safe_relpath(fallback, game.prefix_url) if fallback else None
         if fallback_rel2 == target_rel:
             fallback_rel2 = None
-        discovered.append((target_rel, fallback_rel2, False))
+        discovered.append((target_rel, fallback_rel2, is_runtime_probe))
     return discovered
 
 
