@@ -1,614 +1,614 @@
 [
-  {
-    "slug": "subway-surfers",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/subway-surfers/",
-    "expected_files": 76,
-    "expected_bytes": 18105765
-  },
-  {
-    "slug": "run-3",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/run-3/",
-    "expected_files": 344,
-    "expected_bytes": 18765777
-  },
-  {
-    "slug": "basketball-stars",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/basketball-stars/",
-    "expected_files": 97,
-    "expected_bytes": 14994153
-  },
-  {
-    "slug": "cookie-clicker",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/cookie-clicker/",
-    "expected_files": 234,
-    "expected_bytes": 4738036
-  },
-  {
-    "slug": "magic-tiles-3",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/magic-tiles-3/",
-    "expected_files": 197,
-    "expected_bytes": 5154595
-  },
-  {
-    "slug": "retro-bowl",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/retro-bowl/",
-    "expected_files": 35,
-    "expected_bytes": 4304051
-  },
-  {
-    "slug": "tower-square",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tower-square/",
-    "expected_files": 136,
-    "expected_bytes": 12632221
-  },
-  {
-    "slug": "among-us",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/among-us/",
-    "expected_files": 2,
-    "expected_bytes": 27528
-  },
-  {
-    "slug": "parking-fury-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/parking-fury-2/",
-    "expected_files": 227,
-    "expected_bytes": 3430358
-  },
-  {
-    "slug": "tunnel-rush",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/tunnel-rush/",
-    "expected_files": 10,
-    "expected_bytes": 13157326
-  },
-  {
-    "slug": "soccer-bros-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/soccer-bros-2/",
-    "expected_files": 163,
-    "expected_bytes": 12827131
-  },
-  {
-    "slug": "hollow-knight",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/hollow-knight/",
-    "expected_files": 4,
-    "expected_bytes": 694395
-  },
-  {
-    "slug": "chrome-dino",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/chrome-dino/",
-    "expected_files": 7,
-    "expected_bytes": 160130
-  },
-  {
-    "slug": "fishing-frenzy",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fishing-frenzy/",
-    "expected_files": 162,
-    "expected_bytes": 7789363
-  },
-  {
-    "slug": "drift-boss",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drift-boss/",
-    "expected_files": 73,
-    "expected_bytes": 11933559
-  },
-  {
-    "slug": "a-small-world-cup",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/a-small-world-cup/",
-    "expected_files": 73,
-    "expected_bytes": 3326676
-  },
-  {
-    "slug": "soccer-random",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/soccer-random/",
-    "expected_files": 65,
-    "expected_bytes": 3373038
-  },
-  {
-    "slug": "little-alchemy-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/little-alchemy-2/",
-    "expected_files": 18,
-    "expected_bytes": 691713
-  },
-  {
-    "slug": "defend-the-tank",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/defend-the-tank/",
-    "expected_files": 136,
-    "expected_bytes": 5102802
-  },
-  {
-    "slug": "motox3m-3",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/motox3m-3/",
-    "expected_files": 97,
-    "expected_bytes": 8707132
-  },
-  {
-    "slug": "snake",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snake/",
-    "expected_files": 58,
-    "expected_bytes": 3156491
-  },
-  {
-    "slug": "uno",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/uno/",
-    "expected_files": 91,
-    "expected_bytes": 9001636
-  },
-  {
-    "slug": "nut-simulator",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/nut-simulator/",
-    "expected_files": 41,
-    "expected_bytes": 9021090
-  },
-  {
-    "slug": "happy-fishing",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/happy-fishing/",
-    "expected_files": 34,
-    "expected_bytes": 2363303
-  },
-  {
-    "slug": "fireboy-and-watergirl-4",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fireboy-and-watergirl-4/",
-    "expected_files": 132,
-    "expected_bytes": 10654182
-  },
-  {
-    "slug": "pizza-clicker",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/pizza-clicker/",
-    "expected_files": 53,
-    "expected_bytes": 3372794
-  },
-  {
-    "slug": "drag-racing-club",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drag-racing-club/",
-    "expected_files": 90,
-    "expected_bytes": 5714911
-  },
-  {
-    "slug": "world-s-hardest-game",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/world-s-hardest-game/",
-    "expected_files": 47,
-    "expected_bytes": 6284923
-  },
-  {
-    "slug": "table-tennis-tour",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/table-tennis-tour/",
-    "expected_files": 21,
-    "expected_bytes": 4332274
-  },
-  {
-    "slug": "parking-rush",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/parking-rush/",
-    "expected_files": 43,
-    "expected_bytes": 2795366
-  },
-  {
-    "slug": "cannon-basketball-4",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/cannon-basketball-4/",
-    "expected_files": 29,
-    "expected_bytes": 5995434
-  },
-  {
-    "slug": "drive-mad",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drive-mad/",
-    "expected_files": 10,
-    "expected_bytes": 2908206
-  },
-  {
-    "slug": "snow-rider",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snow-rider/",
-    "expected_files": 12,
-    "expected_bytes": 13186937
-  },
-  {
-    "slug": "deltarune",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/deltarune/",
-    "expected_files": 2,
-    "expected_bytes": 68004
-  },
-  {
-    "slug": "jelly-drift",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/jelly-drift/",
-    "expected_files": 3,
-    "expected_bytes": 272061
-  },
-  {
-    "slug": "a-game-about-feeding-a-black-hole",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/a-game-about-feeding-a-black-hole/",
-    "expected_files": 6,
-    "expected_bytes": 350345
-  },
-  {
-    "slug": "crossy-road",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/crossy-road/",
-    "expected_files": 9,
-    "expected_bytes": 115228
-  },
-  {
-    "slug": "hover-racer-drive",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/hover-racer-drive/",
-    "expected_files": 13,
-    "expected_bytes": 17608910
-  },
-  {
-    "slug": "rocket-league-2d",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/rocket-league-2d/",
-    "expected_files": 23,
-    "expected_bytes": 3298022
-  },
-  {
-    "slug": "recoil",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/recoil/",
-    "expected_files": 22,
-    "expected_bytes": 3023400
-  },
-  {
-    "slug": "guess-the-flag",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/guess-the-flag/",
-    "expected_files": 257,
-    "expected_bytes": 793821
-  },
-  {
-    "slug": "football-aim",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/football-aim/",
-    "expected_files": 42,
-    "expected_bytes": 4700919
-  },
-  {
-    "slug": "spiral-roll",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spiral-roll/",
-    "expected_files": 41,
-    "expected_bytes": 7846071
-  },
-  {
-    "slug": "doodle-baseball",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/doodle-baseball/",
-    "expected_files": 13,
-    "expected_bytes": 8434585
-  },
-  {
-    "slug": "hill-climb-racing-lite",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/hill-climb-racing-lite/",
-    "expected_files": 17,
-    "expected_bytes": 9301148
-  },
-  {
-    "slug": "monkey-mart",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/monkey-mart/",
-    "expected_files": 17,
-    "expected_bytes": 6518761
-  },
-  {
-    "slug": "spend-jeff-bezos-money",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spend-jeff-bezos-money/",
-    "expected_files": 41,
-    "expected_bytes": 18587274
-  },
-  {
-    "slug": "sandspiel",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sandspiel/",
-    "expected_files": 16,
-    "expected_bytes": 1249257
-  },
-  {
-    "slug": "world-s-hardest-game-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/world-s-hardest-game-2/",
-    "expected_files": 49,
-    "expected_bytes": 6267557
-  },
-  {
-    "slug": "bomb-pass",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bomb-pass/",
-    "expected_files": 16,
-    "expected_bytes": 698073
-  },
-  {
-    "slug": "rooftop-snipers",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/rooftop-snipers/",
-    "expected_files": 14,
-    "expected_bytes": 8517931
-  },
-  {
-    "slug": "candy-jump",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/candy-jump/",
-    "expected_files": 6,
-    "expected_bytes": 651736
-  },
-  {
-    "slug": "block-blast",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/block-blast/",
-    "expected_files": 13,
-    "expected_bytes": 10279587
-  },
-  {
-    "slug": "idle-lumber-inc",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/idle-lumber-inc/",
-    "expected_files": 7,
-    "expected_bytes": 383523
-  },
-  {
-    "slug": "sonic-2-community-s-cut",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sonic-2-community-s-cut/",
-    "expected_files": 17,
-    "expected_bytes": 5836984
-  },
-  {
-    "slug": "supercar-battle",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/supercar-battle/",
-    "expected_files": 2,
-    "expected_bytes": 59823
-  },
-  {
-    "slug": "sonic-revert",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sonic-revert/",
-    "expected_files": 18,
-    "expected_bytes": 14912674
-  },
-  {
-    "slug": "ages-of-conflict",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/ages-of-conflict/",
-    "expected_files": 9,
-    "expected_bytes": 26875
-  },
-  {
-    "slug": "fancy-pants-adventure",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fancy-pants-adventure/",
-    "expected_files": 8,
-    "expected_bytes": 10738447
-  },
-  {
-    "slug": "doodle-cricket",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/doodle-cricket/",
-    "expected_files": 12,
-    "expected_bytes": 992930
-  },
-  {
-    "slug": "planet-clicker",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/planet-clicker/",
-    "expected_files": 24,
-    "expected_bytes": 7728893
-  },
-  {
-    "slug": "basket-random",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/basket-random/",
-    "expected_files": 12,
-    "expected_bytes": 507267
-  },
-  {
-    "slug": "archers",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/archers/",
-    "expected_files": 9,
-    "expected_bytes": 7813329
-  },
-  {
-    "slug": "death-run-3d",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/death-run-3d/",
-    "expected_files": 14,
-    "expected_bytes": 6298130
-  },
-  {
-    "slug": "house-of-hazards",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/house-of-hazards/",
-    "expected_files": 15,
-    "expected_bytes": 13158090
-  },
-  {
-    "slug": "sandboxels",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sandboxels/",
-    "expected_files": 34,
-    "expected_bytes": 2101825
-  },
-  {
-    "slug": "plinko",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/plinko/",
-    "expected_files": 14,
-    "expected_bytes": 899072
-  },
-  {
-    "slug": "2048-cupcakes",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/2048-cupcakes/",
-    "expected_files": 13,
-    "expected_bytes": 53062
-  },
-  {
-    "slug": "connect-3",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/connect-3/",
-    "expected_files": 7,
-    "expected_bytes": 68079
-  },
-  {
-    "slug": "blob-eater",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/blob-eater/",
-    "expected_files": 10,
-    "expected_bytes": 16039301
-  },
-  {
-    "slug": "big-shot-boxing",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/big-shot-boxing/",
-    "expected_files": 26,
-    "expected_bytes": 8420524
-  },
-  {
-    "slug": "bloxors",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bloxors/",
-    "expected_files": 10,
-    "expected_bytes": 8977019
-  },
-  {
-    "slug": "apes-vs-helium",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/apes-vs-helium/",
-    "expected_files": 10,
-    "expected_bytes": 811054
-  },
-  {
-    "slug": "flip-rush",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/flip-rush/",
-    "expected_files": 3,
-    "expected_bytes": 1021795
-  },
-  {
-    "slug": "snowball-io",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snowball-io/",
-    "expected_files": 9,
-    "expected_bytes": 17398129
-  },
-  {
-    "slug": "knights-arena",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/knights-arena/",
-    "expected_files": 7,
-    "expected_bytes": 805138
-  },
-  {
-    "slug": "solitare",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/solitare/",
-    "expected_files": 17,
-    "expected_bytes": 398817
-  },
-  {
-    "slug": "papa-s-pizzaria",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/papa-s-pizzaria/",
-    "expected_files": 9,
-    "expected_bytes": 9617486
-  },
-  {
-    "slug": "axis-football-league",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/axis-football-league/",
-    "expected_files": 6,
-    "expected_bytes": 13179524
-  },
-  {
-    "slug": "tunnel-rush-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tunnel-rush-2/",
-    "expected_files": 8,
-    "expected_bytes": 440554
-  },
-  {
-    "slug": "pac-man-2027",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/pac-man-2027/",
-    "expected_files": 16,
-    "expected_bytes": 211935
-  },
-  {
-    "slug": "snow-rush-3d",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snow-rush-3d/",
-    "expected_files": 9,
-    "expected_bytes": 15885675
-  },
-  {
-    "slug": "elastic-man",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/elastic-man/",
-    "expected_files": 6,
-    "expected_bytes": 540469
-  },
-  {
-    "slug": "stickman-arena",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/stickman-arena/",
-    "expected_files": 12,
-    "expected_bytes": 178838
-  },
-  {
-    "slug": "minecraft-pocket-edition",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/minecraft-pocket-edition/",
-    "expected_files": 8,
-    "expected_bytes": 13144090
-  },
-  {
-    "slug": "bee-swarm-simulator-unblocked",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bee-swarm-simulator-unblocked/",
-    "expected_files": 13,
-    "expected_bytes": 3340887
-  },
-  {
-    "slug": "monkey-clicker",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/monkey-clicker/",
-    "expected_files": 15,
-    "expected_bytes": 568920
-  },
-  {
-    "slug": "burger-clicker",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/burger-clicker/",
-    "expected_files": 15,
-    "expected_bytes": 2014492
-  },
-  {
-    "slug": "google-snake",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/google-snake/",
-    "expected_files": 24,
-    "expected_bytes": 754278
-  },
-  {
-    "slug": "mini-putt",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/mini-putt/",
-    "expected_files": 8,
-    "expected_bytes": 7599046
-  },
-  {
-    "slug": "space-invaders",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/space-invaders/",
-    "expected_files": 11,
-    "expected_bytes": 64604
-  },
-  {
-    "slug": "melon-sandbox",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/melon-sandbox/",
-    "expected_files": 13,
-    "expected_bytes": 970443
-  },
-  {
-    "slug": "territorial-io",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/territorial-io/",
-    "expected_files": 2,
-    "expected_bytes": 1469226
-  },
-  {
-    "slug": "tug-of-war",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tug-of-war/",
-    "expected_files": 4,
-    "expected_bytes": 194465
-  },
-  {
-    "slug": "zombs-royale",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/zombs-royale/",
-    "expected_files": 11,
-    "expected_bytes": 187408
-  },
-  {
-    "slug": "wordle",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/wordle/",
-    "expected_files": 4,
-    "expected_bytes": 67094
-  },
-  {
-    "slug": "slope-2",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/slope-2/",
-    "expected_files": 18,
-    "expected_bytes": 7759597
-  },
-  {
-    "slug": "learn-to-fly",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/learn-to-fly/",
-    "expected_files": 9,
-    "expected_bytes": 7655899
-  },
-  {
-    "slug": "impossible-quiz",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/impossible-quiz/",
-    "expected_files": 9,
-    "expected_bytes": 11722051
-  },
-  {
-    "slug": "minesweeper",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/minesweeper/",
-    "expected_files": 9,
-    "expected_bytes": 342961
-  },
-  {
-    "slug": "aground",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/aground/",
-    "expected_files": 610,
-    "expected_bytes": 29187914
-  },
-  {
-    "slug": "1v1-lol",
-    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/1v1-lol/",
-    "expected_files": 17,
-    "expected_bytes": 52470812
-  }
+ {
+  "slug": "subway-surfers",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/subway-surfers/",
+  "expected_files": 76,
+  "expected_bytes": 18105765
+ },
+ {
+  "slug": "run-3",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/run-3/",
+  "expected_files": 344,
+  "expected_bytes": 18765777
+ },
+ {
+  "slug": "basketball-stars",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/basketball-stars/",
+  "expected_files": 97,
+  "expected_bytes": 14994153
+ },
+ {
+  "slug": "cookie-clicker",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/cookie-clicker/",
+  "expected_files": 234,
+  "expected_bytes": 4738036
+ },
+ {
+  "slug": "magic-tiles-3",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/magic-tiles-3/",
+  "expected_files": 197,
+  "expected_bytes": 5154595
+ },
+ {
+  "slug": "retro-bowl",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/retro-bowl/",
+  "expected_files": 35,
+  "expected_bytes": 4304051
+ },
+ {
+  "slug": "tower-square",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tower-square/",
+  "expected_files": 136,
+  "expected_bytes": 12632221
+ },
+ {
+  "slug": "among-us",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/among-us/",
+  "expected_files": 2,
+  "expected_bytes": 27528
+ },
+ {
+  "slug": "parking-fury-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/parking-fury-2/",
+  "expected_files": 227,
+  "expected_bytes": 3430358
+ },
+ {
+  "slug": "tunnel-rush",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/tunnel-rush/",
+  "expected_files": 10,
+  "expected_bytes": 13157326
+ },
+ {
+  "slug": "soccer-bros-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/soccer-bros-2/",
+  "expected_files": 163,
+  "expected_bytes": 12827131
+ },
+ {
+  "slug": "chrome-dino",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/chrome-dino/",
+  "expected_files": 7,
+  "expected_bytes": 160130
+ },
+ {
+  "slug": "fishing-frenzy",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fishing-frenzy/",
+  "expected_files": 162,
+  "expected_bytes": 7789363
+ },
+ {
+  "slug": "drift-boss",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drift-boss/",
+  "expected_files": 73,
+  "expected_bytes": 11933559
+ },
+ {
+  "slug": "a-small-world-cup",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/a-small-world-cup/",
+  "expected_files": 73,
+  "expected_bytes": 3326676
+ },
+ {
+  "slug": "soccer-random",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/soccer-random/",
+  "expected_files": 65,
+  "expected_bytes": 3373038
+ },
+ {
+  "slug": "little-alchemy-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/little-alchemy-2/",
+  "expected_files": 18,
+  "expected_bytes": 691713
+ },
+ {
+  "slug": "defend-the-tank",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/defend-the-tank/",
+  "expected_files": 136,
+  "expected_bytes": 5102802
+ },
+ {
+  "slug": "motox3m-3",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/motox3m-3/",
+  "expected_files": 97,
+  "expected_bytes": 8707132
+ },
+ {
+  "slug": "snake",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snake/",
+  "expected_files": 58,
+  "expected_bytes": 3156491
+ },
+ {
+  "slug": "uno",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/uno/",
+  "expected_files": 91,
+  "expected_bytes": 9001636
+ },
+ {
+  "slug": "nut-simulator",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/nut-simulator/",
+  "expected_files": 41,
+  "expected_bytes": 9021090
+ },
+ {
+  "slug": "happy-fishing",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/happy-fishing/",
+  "expected_files": 34,
+  "expected_bytes": 2363303
+ },
+ {
+  "slug": "fireboy-and-watergirl-4",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fireboy-and-watergirl-4/",
+  "expected_files": 132,
+  "expected_bytes": 10654182
+ },
+ {
+  "slug": "pizza-clicker",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/pizza-clicker/",
+  "expected_files": 53,
+  "expected_bytes": 3372794
+ },
+ {
+  "slug": "drag-racing-club",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drag-racing-club/",
+  "expected_files": 90,
+  "expected_bytes": 5714911
+ },
+ {
+  "slug": "world-s-hardest-game",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/world-s-hardest-game/",
+  "expected_files": 47,
+  "expected_bytes": 6284923
+ },
+ {
+  "slug": "table-tennis-tour",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/table-tennis-tour/",
+  "expected_files": 21,
+  "expected_bytes": 4332274
+ },
+ {
+  "slug": "parking-rush",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/parking-rush/",
+  "expected_files": 43,
+  "expected_bytes": 2795366
+ },
+ {
+  "slug": "cannon-basketball-4",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/cannon-basketball-4/",
+  "expected_files": 29,
+  "expected_bytes": 5995434
+ },
+ {
+  "slug": "drive-mad",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/drive-mad/",
+  "expected_files": 10,
+  "expected_bytes": 2908206
+ },
+ {
+  "slug": "snow-rider",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snow-rider/",
+  "expected_files": 12,
+  "expected_bytes": 13186937
+ },
+ {
+  "slug": "deltarune",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/deltarune/",
+  "expected_files": 2,
+  "expected_bytes": 68004
+ },
+ {
+  "slug": "jelly-drift",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/jelly-drift/",
+  "expected_files": 3,
+  "expected_bytes": 272061
+ },
+ {
+  "slug": "a-game-about-feeding-a-black-hole",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/a-game-about-feeding-a-black-hole/",
+  "expected_files": 6,
+  "expected_bytes": 350345
+ },
+ {
+  "slug": "crossy-road",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/crossy-road/",
+  "expected_files": 9,
+  "expected_bytes": 115228
+ },
+ {
+  "slug": "hover-racer-drive",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/hover-racer-drive/",
+  "expected_files": 13,
+  "expected_bytes": 17608910
+ },
+ {
+  "slug": "rocket-league-2d",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/rocket-league-2d/",
+  "expected_files": 23,
+  "expected_bytes": 3298022
+ },
+ {
+  "slug": "recoil",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/recoil/",
+  "expected_files": 22,
+  "expected_bytes": 3023400
+ },
+ {
+  "slug": "guess-the-flag",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/guess-the-flag/",
+  "expected_files": 257,
+  "expected_bytes": 793821
+ },
+ {
+  "slug": "football-aim",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/football-aim/",
+  "expected_files": 42,
+  "expected_bytes": 4700919
+ },
+ {
+  "slug": "spiral-roll",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spiral-roll/",
+  "expected_files": 41,
+  "expected_bytes": 7846071
+ },
+ {
+  "slug": "doodle-baseball",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/doodle-baseball/",
+  "expected_files": 13,
+  "expected_bytes": 8434585
+ },
+ {
+  "slug": "hill-climb-racing-lite",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/hill-climb-racing-lite/",
+  "expected_files": 17,
+  "expected_bytes": 9301148
+ },
+ {
+  "slug": "monkey-mart",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/monkey-mart/",
+  "expected_files": 17,
+  "expected_bytes": 6518761
+ },
+ {
+  "slug": "spend-jeff-bezos-money",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spend-jeff-bezos-money/",
+  "expected_files": 41,
+  "expected_bytes": 18587274
+ },
+ {
+  "slug": "sandspiel",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sandspiel/",
+  "expected_files": 16,
+  "expected_bytes": 1249257
+ },
+ {
+  "slug": "world-s-hardest-game-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/world-s-hardest-game-2/",
+  "expected_files": 49,
+  "expected_bytes": 6267557
+ },
+ {
+  "slug": "bomb-pass",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bomb-pass/",
+  "expected_files": 16,
+  "expected_bytes": 698073
+ },
+ {
+  "slug": "rooftop-snipers",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/rooftop-snipers/",
+  "expected_files": 14,
+  "expected_bytes": 8517931
+ },
+ {
+  "slug": "candy-jump",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/candy-jump/",
+  "expected_files": 6,
+  "expected_bytes": 651736
+ },
+ {
+  "slug": "block-blast",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/block-blast/",
+  "expected_files": 13,
+  "expected_bytes": 10279587
+ },
+ {
+  "slug": "idle-lumber-inc",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/idle-lumber-inc/",
+  "expected_files": 7,
+  "expected_bytes": 383523
+ },
+ {
+  "slug": "sonic-2-community-s-cut",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sonic-2-community-s-cut/",
+  "expected_files": 17,
+  "expected_bytes": 5836984
+ },
+ {
+  "slug": "supercar-battle",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/supercar-battle/",
+  "expected_files": 2,
+  "expected_bytes": 59823
+ },
+ {
+  "slug": "sonic-revert",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sonic-revert/",
+  "expected_files": 18,
+  "expected_bytes": 14912674
+ },
+ {
+  "slug": "ages-of-conflict",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/ages-of-conflict/",
+  "expected_files": 9,
+  "expected_bytes": 26875
+ },
+ {
+  "slug": "fancy-pants-adventure",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/fancy-pants-adventure/",
+  "expected_files": 8,
+  "expected_bytes": 10738447
+ },
+ {
+  "slug": "doodle-cricket",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/doodle-cricket/",
+  "expected_files": 12,
+  "expected_bytes": 992930
+ },
+ {
+  "slug": "planet-clicker",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/planet-clicker/",
+  "expected_files": 24,
+  "expected_bytes": 7728893
+ },
+ {
+  "slug": "basket-random",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/basket-random/",
+  "expected_files": 12,
+  "expected_bytes": 507267
+ },
+ {
+  "slug": "archers",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/archers/",
+  "expected_files": 9,
+  "expected_bytes": 7813329
+ },
+ {
+  "slug": "death-run-3d",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/death-run-3d/",
+  "expected_files": 14,
+  "expected_bytes": 6298130
+ },
+ {
+  "slug": "house-of-hazards",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/house-of-hazards/",
+  "expected_files": 15,
+  "expected_bytes": 13158090
+ },
+ {
+  "slug": "sandboxels",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/sandboxels/",
+  "expected_files": 34,
+  "expected_bytes": 2101825
+ },
+ {
+  "slug": "plinko",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/plinko/",
+  "expected_files": 14,
+  "expected_bytes": 899072
+ },
+ {
+  "slug": "2048-cupcakes",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/2048-cupcakes/",
+  "expected_files": 13,
+  "expected_bytes": 53062
+ },
+ {
+  "slug": "connect-3",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/connect-3/",
+  "expected_files": 7,
+  "expected_bytes": 68079
+ },
+ {
+  "slug": "blob-eater",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/blob-eater/",
+  "expected_files": 10,
+  "expected_bytes": 16039301
+ },
+ {
+  "slug": "big-shot-boxing",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/big-shot-boxing/",
+  "expected_files": 26,
+  "expected_bytes": 8420524
+ },
+ {
+  "slug": "bloxors",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bloxors/",
+  "expected_files": 10,
+  "expected_bytes": 8977019
+ },
+ {
+  "slug": "apes-vs-helium",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/apes-vs-helium/",
+  "expected_files": 10,
+  "expected_bytes": 811054
+ },
+ {
+  "slug": "flip-rush",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/flip-rush/",
+  "expected_files": 3,
+  "expected_bytes": 1021795
+ },
+ {
+  "slug": "snowball-io",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snowball-io/",
+  "expected_files": 9,
+  "expected_bytes": 17398129
+ },
+ {
+  "slug": "knights-arena",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/knights-arena/",
+  "expected_files": 7,
+  "expected_bytes": 805138
+ },
+ {
+  "slug": "solitare",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/solitare/",
+  "expected_files": 17,
+  "expected_bytes": 398817
+ },
+ {
+  "slug": "papa-s-pizzaria",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/papa-s-pizzaria/",
+  "expected_files": 9,
+  "expected_bytes": 9617486
+ },
+ {
+  "slug": "axis-football-league",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/axis-football-league/",
+  "expected_files": 6,
+  "expected_bytes": 13179524
+ },
+ {
+  "slug": "tunnel-rush-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tunnel-rush-2/",
+  "expected_files": 8,
+  "expected_bytes": 440554
+ },
+ {
+  "slug": "pac-man-2027",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/pac-man-2027/",
+  "expected_files": 16,
+  "expected_bytes": 211935
+ },
+ {
+  "slug": "snow-rush-3d",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/snow-rush-3d/",
+  "expected_files": 9,
+  "expected_bytes": 15885675
+ },
+ {
+  "slug": "elastic-man",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/elastic-man/",
+  "expected_files": 6,
+  "expected_bytes": 540469
+ },
+ {
+  "slug": "stickman-arena",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/stickman-arena/",
+  "expected_files": 12,
+  "expected_bytes": 178838
+ },
+ {
+  "slug": "minecraft-pocket-edition",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/minecraft-pocket-edition/",
+  "expected_files": 8,
+  "expected_bytes": 13144090
+ },
+ {
+  "slug": "bee-swarm-simulator-unblocked",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/bee-swarm-simulator-unblocked/",
+  "expected_files": 13,
+  "expected_bytes": 3340887
+ },
+ {
+  "slug": "monkey-clicker",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/monkey-clicker/",
+  "expected_files": 15,
+  "expected_bytes": 568920
+ },
+ {
+  "slug": "burger-clicker",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/burger-clicker/",
+  "expected_files": 15,
+  "expected_bytes": 2014492
+ },
+ {
+  "slug": "google-snake",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/google-snake/",
+  "expected_files": 24,
+  "expected_bytes": 754278
+ },
+ {
+  "slug": "mini-putt",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/mini-putt/",
+  "expected_files": 8,
+  "expected_bytes": 7599046
+ },
+ {
+  "slug": "space-invaders",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/space-invaders/",
+  "expected_files": 11,
+  "expected_bytes": 64604
+ },
+ {
+  "slug": "melon-sandbox",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/melon-sandbox/",
+  "expected_files": 13,
+  "expected_bytes": 970443
+ },
+ {
+  "slug": "territorial-io",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/territorial-io/",
+  "expected_files": 2,
+  "expected_bytes": 1469226
+ },
+ {
+  "slug": "tug-of-war",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/tug-of-war/",
+  "expected_files": 4,
+  "expected_bytes": 194465
+ },
+ {
+  "slug": "zombs-royale",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/zombs-royale/",
+  "expected_files": 11,
+  "expected_bytes": 187408
+ },
+ {
+  "slug": "wordle",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/wordle/",
+  "expected_files": 4,
+  "expected_bytes": 67094
+ },
+ {
+  "slug": "slope-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/slope-2/",
+  "expected_files": 18,
+  "expected_bytes": 7759597
+ },
+ {
+  "slug": "learn-to-fly",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/learn-to-fly/",
+  "expected_files": 9,
+  "expected_bytes": 7655899
+ },
+ {
+  "slug": "impossible-quiz",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/impossible-quiz/",
+  "expected_files": 9,
+  "expected_bytes": 11722051
+ },
+ {
+  "slug": "minesweeper",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/minesweeper/",
+  "expected_files": 9,
+  "expected_bytes": 342961
+ },
+ {
+  "slug": "aground",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/aground/",
+  "expected_files": 610,
+  "expected_bytes": 29187914
+ },
+ {
+  "slug": "1v1-lol",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/1v1-lol/",
+  "expected_files": 17,
+  "expected_bytes": 52470812
+ },
+ {
+  "slug": "polybranch",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/polybranch/",
+  "expected_files": 10,
+  "expected_bytes": 479846
+ }
 ]
