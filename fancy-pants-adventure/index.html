@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no">
+<title>Fancy Pants Adventure</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="waflash/waflash-style.css" type="text/css">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #waflashContainer { position: fixed; inset: 0; }
+  #canvas { width: 100%; height: 100%; display: block; background: #000; }
+  #waflashStatus { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font: 16px Arial, sans-serif; display: none; z-index: 5; }
+  #fsBtn { position: fixed; bottom: 12px; right: 12px; z-index: 10; padding: 8px 14px; background: #000; color: #fff; border: 2px solid #4a148c; border-radius: 5px; font: bold 14px Arial, sans-serif; cursor: pointer; }
+  #fsBtn:hover { background: #4a148c; }
+</style>
+</head>
+<body>
+<div id="waflashContainer">
+  <canvas class="waflashCanvas" id="canvas" tabindex="1"></canvas>
+  <div id="waflashStatus">Playing...</div>
+</div>
+<button id="fsBtn" type="button">FULLSCREEN</button>
+<script>
+  var gameConfig = { swfUrl: new URL("game.swf", window.location.href).href };
+</script>
+<script type="module" crossorigin="anonymous">
+  var is_mobile = /Mobi/i.test(window.navigator.userAgent);
+  if (is_mobile) {
+    function scrollToSubject() {
+      try { window.scrollTo({ top: 100, left: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+    scrollToSubject();
+    window.addEventListener("orientationchange", function() { setTimeout(scrollToSubject, 100); });
+  } else {
+    document.getElementById('canvas').focus();
+  }
+  document.getElementById('canvas').addEventListener("keydown", function(ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  document.getElementById('canvas').addEventListener("click", function() {
+    document.getElementById('canvas').focus();
+  });
+  document.addEventListener("mousedown", (function() {
+    var canvasElement = document.getElementById('canvas');
+    var focused = false;
+    return function(ev) {
+      if (ev.target == canvasElement) {
+        if (!focused) { canvasElement.focus(); focused = true; }
+      } else {
+        if (focused) { focused = false; }
+      }
+      return true;
+    };
+  })());
+  document.getElementById('fsBtn').addEventListener('click', function() {
+    var el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen();
+  });
+  import { createWaflash } from './waflash/waflash-player.min.js';
+  createWaflash(gameConfig.swfUrl, window.wafOptions || {});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonic Revert</title>
+  <link rel="icon" href="TemplateData/progressLogo.Dark.png">
+  <link rel="stylesheet" href="TemplateData/style.css">
+  <style>
+    /* Footer (38px + 5px margin) sits below the canvas: shrink the canvas
+       so the page never scrolls. */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #231F20; }
+    #gameContainer { height: calc(100vh - 43px) !important; }
+  </style>
+  <script>
+    /* Block Unity's built-in analytics/telemetry hosts (config.uca and cdp
+       .cloud.unity3d.com). They are not needed by the game; without this the
+       player phones home on every load. Local requests pass through. */
+    (function () {
+      var BLOCKED = [/uca\.cloud\.unity3d\.com/, /cdp\.cloud\.unity3d\.com/];
+      function blocked(u) { try { return BLOCKED.some(function (re) { return re.test(String(u)); }); } catch (e) { return false; } }
+      var ofetch = window.fetch;
+      window.fetch = function (u) { if (blocked(u)) return Promise.reject(new Error('blocked telemetry')); return ofetch.apply(this, arguments); };
+      var oopen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) { if (blocked(u)) { this._blockedTelemetry = true; } return oopen.apply(this, arguments); };
+      var osend = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function () {
+        if (this._blockedTelemetry) {
+          /* Fail fast, like a network error, so no loader waits on it. */
+          var self = this;
+          setTimeout(function () {
+            try { if (self.onerror) self.onerror(new ProgressEvent('error')); } catch (e) {}
+            try { self.dispatchEvent(new ProgressEvent('error')); } catch (e) {}
+            try { if (self.onreadystatechange) self.onreadystatechange(); } catch (e) {}
+          }, 0);
+          return;
+        }
+        return osend.apply(this, arguments);
+      };
+    })();
+  </script>
+  <script src="TemplateData/UnityProgress.js"></script>
+  <script src="Build/UnityLoader.js"></script>
+  <script>
+    var gameInstance = UnityLoader.instantiate("gameContainer", "Build/sonic_revert.json", {onProgress: UnityProgress});
+  </script>
+</head>
+<body>
+  <div class="webgl-content">
+    <div id="gameContainer" style="width: 100vw; height: 100vh"></div>
+    <div class="footer">
+      <div class="webgl-logo"></div>
+      <div class="fullscreen" onclick="gameInstance.SetFullscreen(1)"></div>
+      <div class="title">Sonic Revert</div>
+    </div>
+  </div>
+</body>
+</html>
