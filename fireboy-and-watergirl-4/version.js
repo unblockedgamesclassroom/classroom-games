@@ -1,0 +1,2 @@
+version="tc-196";
+libs=["__ext__/cdn.jsdelivr.net/npm/@azerion/phaser@2.6/build/phaser.min.js","__ext__/cdn.jsdelivr.net/npm/@azerion/phaser-cachebuster@2.0/build/phaser-cachebuster.min.js","__ext__/cdn.jsdelivr.net/npm/@azerion/phaser-spine@3.0/build/phaser-spine.min.js"];
