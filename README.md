@@ -143,3 +143,41 @@ python3 migrate.py --manifest games-manifest.json --out . --report report.json
 python3 migrate.py --only run-3,cookie-clicker   # subset
 python3 migrate.py --force                       # re-download everything
 ```
+
+## Migration v2 (2026-12-15)
+
+Run 49427757321 captured only 2,039/3,983 files. Diagnosis: OpenFL/Haxe
+games embed the asset manifest as unquoted serialized text
+(`img%2Fmenu%2FAngel.pngR2i...`), Construct 2 loads `data.js` by fixed
+name, flag/locale filenames are template-built, audio is extension-less
+or `.wav` in code but `.m4a`/`.ogg` on disk, Unity 2019 config uses
+`*Url` keys, and minified-code fragments polluted the 404 list.
+
+v2 (`migrate.py`) adds: linear unquoted-token scan (regex backtracks
+catastrophically on minified JS — do not reintroduce), template/concat
+expansion from in-file code lists, engine seed probes (Construct
+data.js/data.json, Unity loader siblings, Godot executable siblings),
+audio/image extension swaps on 404, observed-directory retry for
+bare filenames, dir-prefix x bare-filename (Babylon scenes), garbage
+filter, per-game caps (2,000 files / 600 dir-retry probes), entry-point
+alternatives, disk pre-scan merge (never deletes existing repo files),
+and `--skip chrome-dino,tunnel-rush` default for already-complete games.
+Report adds `engine_guess`, `complete_by_count`, `source_missing`.
+
+Sample validation (local, /tmp): run-3 326/344 files 17.6/18.8MB,
+guess-the-flag 253/257, snake 54/58, soccer-bros-2 113/163 files
+11.6/12.8MB, drift-boss 31/73 files 10.1/11.9MB (sprite names are atlas
+frame keys, not files; remaining expected files appear unreferenced in
+the prefix). File-count completeness may stay unreachable where the
+manifest counts dead files; byte coverage + live play test decide swaps.
+
+Uniqueness rule (Sameer, 2026-12-15): this migration copies only game
+FILES from the project's own R2 catalog. It never copies page content,
+design, or copy from unblockedgamesclassroom.com; github.io pages stay
+unique per plan.
+
+Daily add 2026-12-15: aground (610 files) + 1v1-lol (17 files) appended
+to the manifest. Crawler fixes in the same push: query-string script srcs
+(`./Aground.js?version=...`) were rejected by the garbage filter, and
+`UnityLoader.instantiate(container, "get.json")` config JSON was not
+discovered. Local validation: aground 608/610 files, 1v1-lol 15/17.

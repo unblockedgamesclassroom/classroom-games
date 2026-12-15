@@ -598,5 +598,17 @@
     "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/minesweeper/",
     "expected_files": 9,
     "expected_bytes": 342961
+  },
+  {
+    "slug": "aground",
+    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/aground/",
+    "expected_files": 610,
+    "expected_bytes": 29187914
+  },
+  {
+    "slug": "1v1-lol",
+    "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/1v1-lol/",
+    "expected_files": 17,
+    "expected_bytes": 52470812
   }
 ]

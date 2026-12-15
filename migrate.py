@@ -41,7 +41,8 @@ KNOWN_EXTS = {
     "gif", "svg", "mp3", "ogg", "wav", "m4a", "mp4", "webm",
     "ttf", "otf", "woff", "woff2", "txt", "xml", "bin", "dat",
     "atlas", "skel", "pck", "bundle", "swf", "ico", "cur",
-    "manifest", "properties", "lang", "level", "map",
+    "manifest", "properties", "lang", "level", "map", "babylon",
+    "gltf", "glb", "fnt", "tmx", "tsx", "csv", "ini", "ktx", "basis",
 }
 
 # Extensions whose contents are scanned for further references.
@@ -54,7 +55,17 @@ MAX_PARSE_BYTES = 32 * 1024 * 1024     # don't regex-scan huge blobs
 GITHUB_FILE_LIMIT = 100 * 1024 * 1024  # hard push limit per file
 GITHUB_FILE_WARN = 50 * 1024 * 1024
 
-USER_AGENT = "classroom-games-migrate/1.0 (+https://unblockedgamesclassroom.github.io)"
+USER_AGENT = "classroom-games-migrate/2.0 (+https://unblockedgamesclassroom.github.io)"
+
+# v2 caps: referenced/high-confidence only, no guessing storms.
+MAX_FILES_PER_GAME = 2000
+MAX_TEMPLATE_EXPANSIONS = 350
+MAX_DIR_RETRY_PROBES = 600
+INDEX_ALTERNATIVES = ["index.htm", "game.html", "main.html"]  # + <slug>.html
+AUDIO_SWAPS = {"wav": ["m4a", "ogg", "mp3"], "mp3": ["ogg", "m4a", "wav"],
+               "ogg": ["m4a", "mp3", "wav"], "m4a": ["ogg", "mp3", "wav"]}
+IMAGE_SWAPS = {"png": ["jpg", "webp"], "jpg": ["png", "webp"],
+               "jpeg": ["png", "webp"], "webp": ["png", "jpg"]}
 
 # --- reference extraction -------------------------------------------------
 
@@ -89,9 +100,95 @@ def has_known_ext(path):
     return len(parts) > 1 and any(p in KNOWN_EXTS for p in parts[1:])
 
 
+# v2: unquoted path tokens. OpenFL/Haxe (Run 3, Soccer Bros, Moto X3M,
+# Basketball Stars, Stencyl) embed the asset manifest as a serialized
+# unquoted blob:  ...y43:img%2Fmenu%2FAngel.pngR2i3343...  and the real
+# audio file is often .m4a where code asks for .wav. Quoted-string
+# extraction alone missed ~1,300 of the 1,982 missing files.
+# NOTE: a regex for path tokens catastrophically backtracks on
+# minified JS (division-operator chains). Linear span scan instead.
+TOKEN_SPAN_RE = re.compile(r"[A-Za-z0-9_@+./%-]{4,240}")
+TOKEN_DIRS = ("assets/", "img/", "images/", "media/", "data/", "sounds/",
+              "audio/", "fonts/", "levels/", "lang/", "graphics/",
+              "music/", "sfx/", "tiles/", "maps/", "build/",
+              "streamingassets/", "characters/", "ui/")
+TOKEN_EXTS = sorted(KNOWN_EXTS | {"cur"}, key=len, reverse=True)
+
+
+def extract_tokens(text):
+    """Unquoted serialized-manifest paths (OpenFL/Haxe) + known-dir paths.
+
+    Serialized form img%2Fmenu%2FAngel.pngR2i3343: decode %2F, then trim
+    trailing serializer junk by cutting at the first known extension.
+    """
+    out = []
+    for m in TOKEN_SPAN_RE.finditer(text):
+        value = m.group(0)
+        if "%2" in value:
+            value = urllib.parse.unquote(value)
+        elif not value.lower().startswith(TOKEN_DIRS):
+            continue
+        if "/" not in value or value.startswith(("node_modules/", "//")):
+            continue
+        # Extension-less audio paths (ImpactJS media/audio/bgm): the
+        # runtime appends .mp3/.ogg per capability; probe both + m4a.
+        if value.lower().startswith(TOKEN_DIRS) \
+                and re.search(r"/(audio|sounds|music|sfx)/", "/" + value.lower()) \
+                and "." not in value.rsplit("/", 1)[-1]:
+            out += [value + ext for ext in (".mp3", ".ogg", ".m4a")]
+            continue
+        parts = value.split(".")
+        for i in range(1, len(parts)):
+            ext = parts[i].lower()
+            hit = next((k for k in TOKEN_EXTS if ext.startswith(k)), None)
+            if hit:
+                candidate = ".".join(parts[:i]) + "." + hit
+                if ".." not in candidate and not candidate.startswith("/"):
+                    out.append(candidate)
+                break
+    return out
+
+
+# Template literals / concatenation building filenames at runtime:
+#   `flags/${code}.svg`   "assets/lang/" + lang + ".json"
+TEMPLATE_RE = re.compile(r"`([^`$]{0,160})\$\{[^}]+\}([^`]{0,80})`")
+CONCAT_RE = re.compile(
+    r"""(?:"([^"\n]{0,160})"|'([^'\n]{0,160})')\s*\+\s*[A-Za-z_$][\w$.\[\]]*\s*\+\s*(?:"([^"\n]{0,80})"|'([^'\n]{0,80})')"""
+)
+VAR_ASSIGN_RE = re.compile(
+    r"""(?:var|let|const)?\s*\b(buildUrl|baseUrl|basePath|assetPath|assetsPath|path|dir|root)\s*=\s*(?:"([^"]{1,120})"|'([^']{1,120})')"""
+)
+VAR_CONCAT_RE = re.compile(
+    r"""\b(buildUrl|baseUrl|basePath|assetPath|assetsPath)\s*\+\s*(?:"(/[^"\n]{1,200})"|'(/[^'\n]{1,200})')"""
+)
+GODOT_EXEC_RE = re.compile(r"""executable\s*[:=]\s*(?:"([^"]{1,80})"|'([^']{1,80})')""")
+UNITY_URL_KEY_RE = re.compile(
+    r"""\b(\w{0,30}Url)\s*[:=]\s*(?:"([^"]*)"|'([^']*)')"""
+)
+
+
+def _template_candidates(text, prefix, suffix):
+    """Expand `prefix${var}suffix` using short code values in same file.
+
+    Only when suffix is a bare extension and prefix ends with '/'
+    (flags/${code}.svg). Candidates are quoted short tokens; capped.
+    """
+    if not prefix.endswith("/") or not re.fullmatch(r"\.[a-z0-9]{2,5}", suffix or ""):
+        return []
+    if suffix == ".svg":
+        values = set(re.findall(r'"([A-Z]{2})"', text))
+    else:
+        values = set(re.findall(r'"([A-Za-z0-9_-]{2,16})"', text))
+        # Too many generic words = not a code list; do not storm.
+        if len(values) > MAX_TEMPLATE_EXPANSIONS:
+            return []
+    return [prefix + v + suffix for v in sorted(values)][:MAX_TEMPLATE_EXPANSIONS]
+
+
 def extract_refs(text, ext):
     """Return raw reference strings found in a text file."""
     refs = []
+    text = text.replace("\\/", "/")  # JSON-escaped slashes
     if ext in ("html", "htm", ""):
         for m in ATTR_RE.finditer(text):
             refs.append(next(g for g in m.groups() if g is not None))
@@ -113,6 +210,70 @@ def extract_refs(text, ext):
         if key == "streamingAssetsUrl" and not has_known_ext(value):
             continue
         refs.append(value)
+    # UnityLoader.instantiate("container", "get.json", {...}) — the
+    # config JSON is a positional arg, not a *Url key (1v1.LOL).
+    for m in re.finditer(
+            r"""UnityLoader\.instantiate\s*\(\s*(?:"[^"]*"|'[^']*')\s*,\s*(?:"([^"]*)"|'([^']*)')""",
+            text):
+        refs.append(next(g for g in m.groups() if g is not None))
+    # Unity 2019 Build/<name>.json: wasmCodeUrl/asmCodeUrl/etc. (v1 only
+    # matched dataUrl/frameworkUrl/codeUrl and missed siblings when the
+    # quoted pass resolved them against the wrong directory).
+    for m in UNITY_URL_KEY_RE.finditer(text):
+        value = next(g for g in m.groups()[1:] if g is not None)
+        if has_known_ext(value.split("?")[0]):
+            refs.append(value)
+    # Godot: executable name -> sibling export files.
+    for m in GODOT_EXEC_RE.finditer(text):
+        name = next(g for g in m.groups() if g is not None)
+        if "/" not in name and "." not in name:
+            refs += [name + suffix for suffix in
+                     (".pck", ".wasm", ".js", ".audio.worklet.js", ".side.wasm")]
+    # var buildUrl = "Build";  dataUrl: buildUrl + "/x.data.unityweb"
+    varmap = {}
+    for m in VAR_ASSIGN_RE.finditer(text):
+        varmap[m.group(1)] = next(g for g in m.groups()[1:] if g is not None)
+    for m in VAR_CONCAT_RE.finditer(text):
+        suffix = next(g for g in m.groups()[1:] if g is not None)
+        if m.group(1) in varmap:
+            refs.append(varmap[m.group(1)].rstrip("/") + suffix)
+    # Runtime-built filenames: templates and concatenation.
+    for m in TEMPLATE_RE.finditer(text):
+        refs += _template_candidates(text, m.group(1), m.group(2))
+    for m in CONCAT_RE.finditer(text):
+        prefix = m.group(1) if m.group(1) is not None else m.group(2)
+        suffix = m.group(3) if m.group(3) is not None else m.group(4)
+        refs += _template_candidates(text, prefix, suffix)
+    # Unquoted serialized-manifest path tokens (OpenFL/Haxe/Stencyl).
+    refs += extract_tokens(text)
+    # Dir-prefix x bare-filename: 'root':'media/scenes/' + level file
+    # 'game-scene.babylon' quoted separately. Capped cross product.
+    quoted = [next(g for g in m.groups() if g is not None)
+              for m in QUOTED_RE.finditer(text)]
+    dir_prefixes = {q for q in quoted
+                    if q.endswith("/") and q.lower().startswith(TOKEN_DIRS)
+                    and len(q) < 80}
+    bare_files = {q for q in quoted
+                  if "/" not in q and not q.startswith(".") and has_known_ext(q)
+                  and re.fullmatch(r"[A-Za-z0-9_@+.-]+", q)}
+    # Quoted-string regex can be swallowed by stray quotes in minified
+    # code; span scan recovers dir prefixes + rare-ext bare filenames
+    # (media/scenes/ + game-scene.babylon).
+    rare_exts = {"babylon", "gltf", "glb", "pck", "wasm", "unityweb",
+                 "swf", "atlas", "skel", "fnt", "tmx", "bundle"}
+    for m in TOKEN_SPAN_RE.finditer(text):
+        value = m.group(0)
+        if value.endswith("/") and value.lower().startswith(TOKEN_DIRS) \
+                and len(value) < 80:
+            dir_prefixes.add(value)
+        elif "/" not in value and not value.startswith(".") \
+                and ext_of(value) in rare_exts:
+            bare_files.add(value)
+    dir_prefixes = sorted(dir_prefixes)[:10]
+    bare_files = sorted(bare_files)[:60]
+    for prefix in dir_prefixes:
+        for name in bare_files:
+            refs.append(prefix + name)
     # Quoted strings with a known game-file extension (JS/JSON/etc.).
     # HTML/CSS attributes were already collected unfiltered above; the
     # extension filter keeps prose strings out.
@@ -130,9 +291,20 @@ def clean_ref(raw):
     if raw is None:
         return None
     ref = raw.strip().strip(",;")
+    # Query/fragment are cache-busters (./Aground.js?version=2.0.7);
+    # strip before the garbage filter, which rejects '=' etc.
+    if "://" not in ref:
+        ref = ref.split("?")[0].split("#")[0]
     if not ref or ref.lower().startswith(SKIP_SCHEMES):
         return None
     if "${" in ref or "{{" in ref or "%s" in ref:  # runtime template
+        return None
+    # v2 garbage filter: minified-code fragments v1 fetched as files
+    # (")!=_0x...", "Promise.map", ".png", 300-char locale( strings).
+    if len(ref) > 240 or any(c in ref for c in "(){};=<>'\""):
+        return None
+    basename = ref.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
+    if basename.startswith(".") or not re.fullmatch(r"[A-Za-z0-9_@%+.-]+", basename):
         return None
     if " " in ref and "://" not in ref:
         # A quoted prose string, not a path (real spaces arrive %20).
@@ -231,6 +403,26 @@ def probe_candidates(relpaths):
             bare = rel[: -len(".br")] if name.endswith(".br") else rel[: -len(".gz")]
             if bare not in have and has_known_ext(bare):
                 probes.add(bare)
+    # Engine seeds: files the runtime loads by fixed name, never quoted
+    # in the page. Construct 2 c2runtime.js fetches data.js (which then
+    # lists every images/* file); Construct 3 uses data.json.
+    for rel in relpaths:
+        directory, _, name = rel.rpartition("/")
+        prefix = (directory + "/") if directory else ""
+        seeds = []
+        if name == "c2runtime.js":
+            seeds = ["data.js", "offline.js", "appmanifest.json"]
+        elif name in ("c3runtime.js", "main.js") and "scripts" in directory:
+            seeds = ["data.json", "offline.json", "appmanifest.json"]
+        elif name.endswith(".loader.js"):
+            stem = name[: -len(".loader.js")]
+            seeds = [stem + ".data", stem + ".framework.js", stem + ".wasm",
+                     stem + ".data.br", stem + ".framework.js.br",
+                     stem + ".wasm.br", stem + ".data.gz",
+                     stem + ".framework.js.gz", stem + ".wasm.gz"]
+        for seed in seeds:
+            if prefix + seed not in have:
+                probes.add(prefix + seed)
     # Numbered sequences (level1.json, level2.json, ...): fill gaps and
     # extend a little past the highest referenced number, since games
     # often construct later names at runtime.  Bounded, probe 404s are
@@ -245,7 +437,7 @@ def probe_candidates(relpaths):
         if len(numbers) < 2:
             continue
         lo, hi = min(numbers), max(numbers)
-        for n in list(range(lo, hi + 1)) + list(range(hi + 1, hi + 6)):
+        for n in list(range(lo, hi + 1)) + list(range(hi + 1, hi + 11)):
             if n not in numbers:
                 probes.add(f"{head}{n:0{width}d}{tail}")
     return sorted(probes - have)
@@ -270,6 +462,10 @@ class GameState:
         self.probe_not_found = 0
         self.errors = []             # non-404 failures
         self.index_ok = False
+        self.skipped_game = False
+        self.capped = 0
+        self.swap_probes = 0
+        self.dir_retry_probes = 0
         self.lock = threading.Lock()
 
 
@@ -347,7 +543,7 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         with game.lock:
             game.present[rel] = size
             game.skipped_existing += 1
-            if rel == "index.html":
+            if rel == "index.html" or rel in INDEX_ALTERNATIVES + [game.slug + ".html"]:
                 game.index_ok = True
         text = read_existing_text(dest)
     else:
@@ -355,11 +551,24 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         if status == "not_found":
             if fallback_rel:
                 return [(fallback_rel, None, is_probe)]
+            if rel == "index.html":
+                # Entry-point alternatives; post-step copies winner to
+                # index.html so Pages directory index works.
+                return [(alt, None, True)
+                        for alt in INDEX_ALTERNATIVES + [game.slug + ".html"]]
             with game.lock:
                 if is_probe:
                     game.probe_not_found += 1
                 else:
                     game.not_found.append(rel)
+            # Extension swaps: code asks .wav, export ships .m4a/.ogg
+            # (OpenFL/Phaser capability pick); .png vs .jpg/.webp.
+            ext = ext_of(rel)
+            swaps = AUDIO_SWAPS.get(ext) or IMAGE_SWAPS.get(ext) or []
+            if swaps and not is_probe:
+                with game.lock:
+                    game.swap_probes += len(swaps)
+                return [(rel[: -len(ext)] + alt, None, True) for alt in swaps]
             return []
         if status != "ok":
             with game.lock:
@@ -368,7 +577,7 @@ def process_file(game, rel, fallback_rel, is_probe, args):
         with game.lock:
             game.present[rel] = size
             game.fetched += 1
-            if rel == "index.html":
+            if rel == "index.html" or rel in INDEX_ALTERNATIVES + [game.slug + ".html"]:
                 game.index_ok = True
 
     if text is None:
@@ -403,6 +612,9 @@ def crawl(games, args):
             with game.lock:
                 if rel in game.seen:
                     return
+                if len(game.seen) >= MAX_FILES_PER_GAME:
+                    game.capped += 1
+                    return
                 game.seen.add(rel)
             future = pool.submit(process_file, game, rel, fallback_rel, is_probe, args)
             future.add_done_callback(lambda f, g=game: done_queue.put((f, g)))
@@ -422,19 +634,89 @@ def crawl(games, args):
                 for rel, fallback_rel, is_probe in discovered:
                     submit(game, rel, fallback_rel, is_probe)
 
+        # Pre-scan: merge with files already in the repo (never delete);
+        # existing text files are parsed so their refs are followed.
         for game in games:
+            if game.out_dir.is_dir():
+                for path in sorted(game.out_dir.rglob("*")):
+                    if path.is_file() and not path.name.endswith(".part"):
+                        rel = path.relative_to(game.out_dir).as_posix()
+                        with game.lock:
+                            game.present[rel] = path.stat().st_size
+                        if rel == "index.html":
+                            game.index_ok = True
+            if game.skipped_game:
+                continue
             submit(game, "index.html", None, False)
+            for rel in sorted(game.present):
+                if ext_of(rel) in PARSE_EXTS:
+                    submit(game, rel, None, True)
         drain()
 
         # Second pass: pattern-based probes (Godot siblings, numbered
         # sequences, uncompressed variants).  Probe files are parsed too,
         # and anything they reference is crawled normally.
         for game in games:
-            if not game.index_ok:
+            if not game.index_ok or game.skipped_game:
                 continue
             for rel in probe_candidates(sorted(game.present)):
                 submit(game, rel, None, True)
         drain()
+
+        # Observed-directory retry: bare/relative refs that 404'd may
+        # live under a directory the game actually uses (assets/,
+        # __ext__/.../assets/, images/, media/). Bounded probes only.
+        for game in games:
+            if not game.index_ok or game.skipped_game:
+                continue
+            dir_counts = {}
+            for rel in game.present:
+                directory = rel.rpartition("/")[0]
+                if directory:
+                    dir_counts[directory] = dir_counts.get(directory, 0) + 1
+            top_dirs = [d for d, _ in sorted(
+                dir_counts.items(), key=lambda kv: -kv[1])[:15]]
+            probes = []
+            for ref in sorted(set(game.not_found))[:200]:
+                basename = ref.rsplit("/", 1)[-1]
+                for directory in top_dirs:
+                    candidate = directory + "/" + basename
+                    if candidate not in game.present and candidate != ref:
+                        probes.append(candidate)
+            for rel in probes[:MAX_DIR_RETRY_PROBES]:
+                game.dir_retry_probes += 1
+                submit(game, rel, None, True)
+        drain()
+
+        # Entry-point copy: alt index -> index.html for Pages.
+        for game in games:
+            index = game.out_dir / "index.html"
+            if not index.is_file():
+                for alt in INDEX_ALTERNATIVES + [game.slug + ".html"]:
+                    alt_path = game.out_dir / alt
+                    if alt_path.is_file() and alt_path.stat().st_size > 0:
+                        index.write_bytes(alt_path.read_bytes())
+                        game.present["index.html"] = index.stat().st_size
+                        game.index_ok = True
+                        break
+
+
+def guess_engine(present):
+    names = list(present)
+    joined = "\n".join(names)
+    if any(n.endswith("c2runtime.js") for n in names):
+        return "construct2"
+    if any(n.endswith("c3runtime.js") for n in names):
+        return "construct3"
+    if ".unityweb" in joined or any(n.endswith(".loader.js") for n in names):
+        return "unity"
+    if any(n.endswith(".pck") for n in names):
+        return "godot"
+    if any(n.endswith(".swf") for n in names):
+        return "flash/ruffle"
+    if "nape" in joined or "box2dweb" in joined:
+        return "openfl/haxe"
+    return "html5/other"
 
 
 def game_report(game):
@@ -466,6 +748,15 @@ def game_report(game):
         if expected_files else None,
         "largest_file": largest_rel,
         "largest_file_bytes": largest_bytes,
+        "engine_guess": guess_engine(game.present),
+        "complete_by_count": bool(
+            game.index_ok and expected_files is not None
+            and downloaded_files >= expected_files),
+        "source_missing": not game.index_ok,
+        "skipped_game": game.skipped_game,
+        "capped_refs": game.capped,
+        "swap_probes": game.swap_probes,
+        "dir_retry_probes": game.dir_retry_probes,
         "oversized_files": sorted(
             rel for rel, size in game.present.items() if size > GITHUB_FILE_WARN
         ),
@@ -486,6 +777,9 @@ def main(argv=None):
     parser.add_argument("--retries", type=int, default=3)
     parser.add_argument("--only", default="",
                         help="comma-separated slugs to migrate (default: all)")
+    parser.add_argument("--skip", default="chrome-dino,tunnel-rush",
+                        help="comma-separated slugs already complete; "
+                             "disk-scanned for the report, not fetched")
     parser.add_argument("--force", action="store_true",
                         help="re-download even if a non-empty file exists")
     args = parser.parse_args(argv)
@@ -518,6 +812,9 @@ def main(argv=None):
         return 2
 
     games = [GameState(entry, out_root) for entry in manifest]
+    skip = {s.strip() for s in args.skip.split(",") if s.strip()}
+    for game in games:
+        game.skipped_game = game.slug in skip
     started = time.time()
     crawl(games, args)
     duration = round(time.time() - started, 1)
@@ -535,6 +832,9 @@ def main(argv=None):
         "errors": sum(len(r["errors"]) for r in reports),
         "largest_file_bytes": max((r["largest_file_bytes"] for r in reports), default=0),
         "duration_seconds": duration,
+        "games_complete_by_count": sum(
+            1 for r in reports if r["complete_by_count"]),
+        "source_missing": [r["slug"] for r in reports if r["source_missing"]],
     }
     report = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
