@@ -44,13 +44,13 @@ KNOWN_EXTS = {
     "atlas", "skel", "pck", "bundle", "swf", "ico", "cur",
     "manifest", "properties", "lang", "level", "map", "babylon",
     "gltf", "glb", "fnt", "tmx", "tsx", "csv", "ini", "ktx", "basis",
-    "simple", "3ds", "obj", "sfd",
+    "simple", "3ds", "obj", "sfd", "pjs",
 }
 
 # Extensions whose contents are scanned for further references.
 PARSE_EXTS = {
     "html", "htm", "css", "js", "mjs", "json", "txt", "xml",
-    "manifest", "properties", "lang", "map", "atlas", "level",
+    "manifest", "properties", "lang", "map", "atlas", "level", "pjs",
 }
 
 MAX_PARSE_BYTES = 32 * 1024 * 1024     # don't regex-scan huge blobs
@@ -72,7 +72,7 @@ IMAGE_SWAPS = {"png": ["jpg", "webp"], "jpg": ["png", "webp"],
 # --- reference extraction -------------------------------------------------
 
 ATTR_RE = re.compile(
-    r"""(?:src|href|data-src|data-href|poster|action|background|longdesc|cite)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))""",
+    r"""(?:src|href|data-src|data-href|data-processing-sources|poster|action|background|longdesc|cite)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'`=<>]+))""",
     re.IGNORECASE,
 )
 SRCSET_RE = re.compile(r"""srcset\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
@@ -155,7 +155,7 @@ def extract_tokens(text):
 #   `flags/${code}.svg`   "assets/lang/" + lang + ".json"
 TEMPLATE_RE = re.compile(r"`([^`$]{0,160})\$\{[^}]+\}([^`]{0,80})`")
 CONCAT_RE = re.compile(
-    r"""(?:"([^"\n]{0,160})"|'([^'\n]{0,160})')\s*\+\s*[A-Za-z_$][\w$.\[\]]*\s*\+\s*(?:"([^"\n]{0,80})"|'([^'\n]{0,80})')"""
+    r"""(?:"([^"\n]{0,160})"|'([^'\n]{0,160})')\s*\+\s*(?:\([^)]{1,40}\)|[A-Za-z_$][\w$.\[\]]*)\s*\+\s*(?:"([^"\n]{0,80})"|'([^'\n]{0,80})')"""
 )
 VAR_ASSIGN_RE = re.compile(
     r"""(?:var|let|const)?\s*\b(buildUrl|baseUrl|basePath|assetPath|assetsPath|path|dir|root)\s*=\s*(?:"([^"]{1,120})"|'([^']{1,120})')"""
@@ -175,7 +175,11 @@ def _template_candidates(text, prefix, suffix):
     Only when suffix is a bare extension and prefix ends with '/'
     (flags/${code}.svg). Candidates are quoted short tokens; capped.
     """
-    if not prefix.endswith("/") or not re.fullmatch(r"\.[a-z0-9]{2,5}", suffix or ""):
+    if not re.fullmatch(r"\.[a-z0-9]{2,5}", suffix or ""):
+        return []
+    if not prefix.endswith("/") and re.search(r"(level|stage|map)\d*$", prefix or ""):
+        return [prefix + str(i) + suffix for i in range(1, 21)]
+    if not prefix.endswith("/"):
         return []
     if suffix == ".svg":
         values = set(re.findall(r'"([A-Z]{2})"', text))

@@ -134,8 +134,8 @@
  {
   "slug": "happy-fishing",
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/happy-fishing/",
-  "expected_files": 34,
-  "expected_bytes": 2363303
+  "expected_files": 35,
+  "expected_bytes": 2416707
  },
  {
   "slug": "fireboy-and-watergirl-4",
@@ -608,7 +608,7 @@
  {
   "slug": "polybranch",
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/polybranch/",
-  "expected_files": 10,
-  "expected_bytes": 479846
+  "expected_files": 22,
+  "expected_bytes": 577575
  }
 ]
