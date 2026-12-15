@@ -1,4 +1,4 @@
-name: Migrate games from R2
+name: Migrate games from R2 (v2)
 
 # Downloads every game in games-manifest.json from its public R2 prefix
 # (see migrate.py) and commits the files under /<slug>/ in this repo, in
@@ -132,6 +132,8 @@ jobs:
                 f"({t['missing_count']} missing by count)")
           print(f"- Bytes: **{t['downloaded_bytes'] / 1e6:.1f} MB** of "
                 f"{t['expected_bytes'] / 1e6:.1f} MB expected")
+          print(f"- Complete by count: **{t.get('games_complete_by_count', '?')}/{t['games']}** · "
+                f"source missing: {t.get('source_missing', [])}")
           print(f"- 404 references: {t['not_found_refs']} · errors: {t['errors']} · "
                 f"largest file: {t['largest_file_bytes'] / 1e6:.1f} MB · "
                 f"duration: {t['duration_seconds']}s\n")
@@ -139,12 +141,12 @@ jobs:
                   if (g["missing_count"] or 0) > 0 or not g["index_ok"]]
           if gaps:
               print("### Games with gaps (keep R2 iframe until fixed)\n")
-              print("| slug | files | expected | 404 refs | index ok |")
-              print("|---|---|---|---|---|")
+              print("| slug | files | expected | engine | 404 refs | index ok |")
+              print("|---|---|---|---|---|---|")
               for g in gaps:
                   print(f"| {g['slug']} | {g['downloaded_files']} | "
-                        f"{g['expected_files']} | {len(g['not_found_refs'])} | "
-                        f"{g['index_ok']} |")
+                        f"{g['expected_files']} | {g.get('engine_guess', '?')} | "
+                        f"{len(g['not_found_refs'])} | {g['index_ok']} |")
           else:
               print("All games match expected file counts.")
           PY
