@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Guess the Flag</title>
+        <link rel="stylesheet" type="text/css" href="style.css">
+        <link rel="stylesheet" href="header.css">
+        <link rel="shortcut icon" href="Images/favicon.ico" type="image/x-icon">
+    </head>
+    <body>
+        <section>
+            <h1>Guess the Flag</h1>
+            <img src="Images/location.svg" width="250" height="200" alt="Globe" id="Banner">
+        </section>
+        <main>
+            <hr>
+            <section id="Imgs">
+                <section>
+                    <span>1</span>
+                    <img src="flags/BR.svg" onclick="adivinhar(0)" width="200" height="150" alt="Flag 1" id="Band0" class="Intocavel">
+                    <input type="radio" name="bandeiras" value="0" onclick="adivinhar(0)" disabled class="Intocavel" aria-label="Choose flag 1">
+                </section>
+                <section>
+                    <span>2</span>
+                    <img src="flags/PA.svg" onclick="adivinhar(1)" width="200" height="150" alt="Flag 2" id="Band1" class="Intocavel">
+                    <input type="radio" name="bandeiras" value="1" onclick="adivinhar(1)" disabled class="Intocavel" aria-label="Choose flag 2">
+                </section>
+                <section>
+                    <span>3</span>
+                    <img src="flags/JP.svg" onclick="adivinhar(2)" width="200" height="150" alt="Flag 3" id="Band2" class="Intocavel">
+                    <input type="radio" name="bandeiras" value="2" onclick="adivinhar(2)" disabled class="Intocavel" aria-label="Choose flag 3">
+                </section>
+                <section>
+                    <span>4</span>
+                    <img src="flags/RU.svg" onclick="adivinhar(3)" width="200" height="150" alt="Flag 4" id="Band3" class="Intocavel">
+                    <input type="radio" name="bandeiras" value="3" onclick="adivinhar(3)" disabled class="Intocavel" aria-label="Choose flag 4">
+                </section>
+            </section>
+            <section id="Info">
+                <p>Pick the flag of: <span id="NomePais"></span></p>
+                <p id="Resultado">-</p>
+                <button onclick="jogar()" id="Jogar">PLAY</button>
+                <hr>
+                <section id="Pontuacao">
+                    <p>Score: <span id="Pontos"></span></p>
+                    <p>Best score: <span id="MaxPontos"></span></p>
+                </section>
+                <hr>
+            </section>
+        </main>
+        <section id="Instrucoes">
+            <p>
+                There are more than 190 countries in the world, and every one of them has its own flag.
+                This game helps you learn them: each round names a country or territory, and you pick its
+                flag out of four choices. One wrong pick ends your streak, so how many can you get in a row?
+            </p>
+            <h2>How to play</h2>
+            <ul>
+                <li>Click the <b>PLAY</b> button to draw a new country, then click the flag you think matches it (or the round button next to it).</li>
+                <li>On a computer, press Enter to start a round and the number keys 1, 2, 3 and 4 to guess.</li>
+                <li>Not every flag here belongs to a country. Some are territories, but that does not change the game.</li>
+                <li>A right answer scores a point and the next round starts on its own. A wrong answer resets your score to zero.</li>
+            </ul>
+        </section>
+        <footer>
+            <div id="Creditos">
+                <h3>Credits:</h3>
+                <ul>
+                    <li>Flag images: country-flag-icons</li>
+                    <li>Location illustration: Iconscout</li>
+                    <li>Right and wrong sounds: Mixkit</li>
+                </ul>
+            </div>
+            <div id="Desenvolvedores">
+                <h3>Developers:</h3>
+                <ul>
+                    <li>Brian Matheus (brianmath)</li>
+                    <li>Vitor Hugo</li>
+                </ul>
+            </div>
+        </footer>
+        <script src="script.js"></script>
+    </body>
+</html>
