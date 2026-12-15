@@ -1,23 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
   <head>
-    <!-- external -->
-    <script type="text/javascript">
-      window.cookieconsent_options = {
-        message: "Unsurprisingly, this website uses cookies for ads and traffic analysis.",
-        dismiss: "Got it!",
-        learnMore: "Learn more",
-        link: "//orteil.dashnet.org/cookieconsentpolicy.html",
-        target: "_blank",
-        theme: "cookieconsent.css",
-        domain: "dashnet.org",
-      };
-    </script>
-
-    <script type="text/javascript" src="cookieconsent.min.js"></script>
-
+    
     <!--<link href="https://fonts.googleapis.com/css?family=Kavoon&subset=latin,latin-ext" rel="stylesheet" type="text/css">-->
-    <link href="https://fonts.googleapis.com/css?family=Merriweather:900&subset=latin,latin-ext" rel="stylesheet" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Merriweather:900&subset=latin,latin-ext&display=swap" rel="stylesheet" type="text/css" />
     <title>Cookie Clicker</title>
     <!--
       Code and graphics copyright Orteil, 2013-2022
@@ -25,7 +13,7 @@
     -->
     <meta name="viewport" content="width=900, initial-scale=1" />
     <link rel="shortcut icon" href="img/favicon.ico" />
-    <script src="base64.js"></script>
+    <script src="base64.js" defer></script>
 
     <script>
       var VERSION = 2.048;
@@ -33,12 +21,14 @@
       var App = typeof App === "undefined" ? 0 : App;
     </script>
 
-    <link href="style.css?v=5" rel="stylesheet" type="text/css" />
-    <script src="main.js?v=5"></script>
+    <link rel="preload" href="main.js?v=6" as="script" />
+    <link rel="preload" href="loc/EN.js?v=2.048" as="script" />
+    <link rel="preload" href="img/icons.png?v=2.048" as="image" />
+    <link rel="preload" href="img/perfectCookie.png" as="image" fetchpriority="high" />
+    <link href="style.css?v=6" rel="stylesheet" type="text/css" />
+    <script src="main.js?v=6" defer></script>
 
-    <!-- ad -->
-    <script src="showads.js"></script>
-    <!-- /ad -->
+    <script>var showAds = true;</script>
 
     <!--[if IE]>
       <style type="text/css">
@@ -141,7 +131,7 @@
         <div id="promptAnchor">
           <div id="prompt" class="framed">
             <div id="promptContent"></div>
-            <div id="promptClose" class="close" style="display: none;" onclick="PlaySound('snd/tickOff.mp3');Game.ClosePrompt();">x</div>
+            <div id="promptClose" class="close" style="display: none;" onclick="PlaySound('snd/tick.mp3');Game.ClosePrompt();">x</div>
           </div>
         </div>
         <div id="ascend">
