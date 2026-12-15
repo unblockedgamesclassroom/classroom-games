@@ -1,0 +1,353 @@
+
+body{
+  background: url(../assets/fieldbackground.jpg);
+  background-size: cover;
+  background-position: center;
+}
+
+@font-face {
+    font-family: 'planerregular';
+    src: url('../assets/Planer-Regular-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+h1 {
+  color: blue;
+  text-align: center;
+}
+
+canvas {
+  position: relative;
+  border: solid 3px white;
+  padding: 0;
+  margin: auto;
+  display: block;
+  background: url(../assets/2000px-Soccer_field_-_empty.svg.png);
+  background-size: 109.7% 107.7%;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1
+}
+
+.center {
+  position: relative;
+  width: 70%;
+  margin: -5px auto;
+  text-align: center;
+  height: 60%;
+}
+
+.logo {
+  display: inline-block;
+  height: 100px;
+  width: auto;
+}
+
+.twod-logo {
+  display: inline-block;
+  position: relative;
+  top: -30px;
+  height: 35px;
+  width: auto;
+}
+
+.scoreboard {
+  position: relative;
+  top: -20px;
+  display: inline-block;
+  height: 50px;
+  width: 60px;
+  border: solid 4px black;
+  font-size: 300%;
+  text-align: center;
+  font-family: 'planerregular';
+  color: white;
+  text-shadow: 2px 2px black;;
+  padding-bottom: 10px;
+}
+
+.orange {
+  background: orange;
+  border-left: solid 2px white;
+  border-bottom: solid 2px white;
+  border-top: solid 2px white;
+}
+
+.blue {
+  background: blue;
+  border-right: solid 2px white;
+  border-bottom: solid 2px white;
+  border-top: solid 2px white;
+}
+
+.spacer {
+  width: 0px;
+  display: inline-block;
+}
+
+.logo-timer {
+  display: inline-block;
+  position: relative;
+  background: black;
+  padding: 0px 30px 0px 30px;
+  border-radius: 5%;
+}
+
+.count-down {
+  position: relative;
+  width: 324px;
+  height: 75px;
+  top: -25px;
+  border-radius: 5%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: black;
+  display: inline-block;
+  color: white;
+  font-size: 400%;
+  font-family: 'planerregular';
+  margin-top: 30px;
+}
+
+.game-over {
+
+  position: absolute;
+  width: 500px;
+  height: 400px;
+  background: gray;
+  left: 50%;
+  top: 55%;
+  margin-top: -250px;
+  margin-left: -250px;
+  border-radius: 10%;
+
+}
+
+.hidden {
+  display:none;
+}
+
+.play-again {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  margin-left: -100px;
+  width: 200px;
+  background-color: yellow; /* Green */
+  /*border: none;*/
+  color: black;
+  padding: 15px 32px;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 25px;
+  font-family: 'planerregular';
+  border-radius: 10%;
+}
+
+.winner-announce {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  margin-left: -200px;
+  width: 400px;
+  height: 250px;
+  text-align: center;
+  font-size: 100px;
+  font-family: 'planerregular';
+}
+
+.start-button {
+  background: green;
+  width: auto;
+  position: absolute;
+  top: 20px;
+  left: 75%;
+  font-family: planerregular;
+  color: white;
+  font-size: 225%;
+  padding: 10px;
+  border: solid white 2px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.instructions {
+  font-family: planerregular;
+  position: absolute;
+  height: 200px;
+  width: 500px;
+  margin-left: -260px;
+  left: 50%;
+  top: 125px;
+  color: white;
+  background: rgba(0,0,0,.6);
+  text-align: center;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.controls {
+  font-size: 200%;
+  font-weight: bolder;
+}
+
+.car-image {
+  position: relative;
+  display: inline-block;
+  width: auto;
+}
+
+.car-image img {
+  width: 50px;
+}
+
+#orange-controls {
+  position: relative;
+  display: inline-block;
+  text-align: right;
+  width: 10%;
+}
+
+#controls-text {
+  position: relative;
+  display: inline-block;
+  text-align: center;
+  width: 35%;
+  margin: 10px;
+  margin-top: 0px;
+}
+
+#blue-controls {
+  position: relative;
+  display: inline-block;
+  text-align: left;
+  width: 10%;
+}
+
+
+
+/* ---- Responsive layout + touch controls (self-hosted mirror) ---- */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+canvas {
+  max-width: 100%;
+  height: auto;
+  box-sizing: border-box;
+}
+
+.touch-controls {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .center {
+    width: 100%;
+  }
+  .logo {
+    height: 56px;
+  }
+  .twod-logo {
+    height: 22px;
+    top: -16px;
+  }
+  .scoreboard {
+    height: 38px;
+    width: 46px;
+    font-size: 220%;
+  }
+  .logo-timer {
+    padding: 0 12px;
+  }
+  .count-down {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 4px 14px;
+    font-size: 240%;
+    top: -10px;
+    margin-top: 10px;
+  }
+  .start-button {
+    left: auto;
+    right: 10px;
+    top: 10px;
+    font-size: 140%;
+    padding: 8px;
+  }
+  .instructions {
+    width: 92vw;
+    box-sizing: border-box;
+    margin-left: -46vw;
+    left: 50%;
+    top: 150px;
+    height: auto;
+  }
+  .game-over {
+    width: 92vw;
+    height: 320px;
+    left: 4vw;
+    top: 50%;
+    margin-top: -160px;
+    margin-left: 0;
+  }
+  .winner-announce {
+    width: 80vw;
+    margin-left: -40vw;
+    font-size: 56px;
+  }
+  .play-again {
+    margin-left: -100px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .touch-controls {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    padding: 8px 0 12px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .touch-label {
+    color: #fff;
+    font-family: 'planerregular', sans-serif;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .touch-pad {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 6px;
+  }
+  .touch-btn {
+    font-size: 26px;
+    color: #fff;
+    background: rgba(255, 120, 0, 0.85);
+    border: 2px solid #fff;
+    border-radius: 10px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .touch-btn.active {
+    background: #ff7800;
+  }
+  .touch-up { grid-column: 2; grid-row: 1; }
+  .touch-left { grid-column: 1; grid-row: 2; }
+  .touch-down { grid-column: 2; grid-row: 2; }
+  .touch-right { grid-column: 3; grid-row: 2; }
+  .touch-note {
+    color: #ddd;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+}
