@@ -1,0 +1,156 @@
+name: Migrate games from R2
+
+# Downloads every game in games-manifest.json from its public R2 prefix
+# (see migrate.py) and commits the files under /<slug>/ in this repo, in
+# batches of 10 games, each batch pushed separately so no single push is
+# huge. Runs manually, or automatically when the tooling/manifest change.
+# The batch commits only touch game directories, so they never retrigger
+# this workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated slugs to migrate (blank = all)"
+        required: false
+        default: ""
+      force:
+        description: "Re-download files that already exist"
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/migrate.yml"
+      - "games-manifest.json"
+      - "migrate.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: migrate-games
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Crawl and download games from R2
+        id: migrate
+        continue-on-error: true
+        env:
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=(--manifest games-manifest.json --out . --report report.json --workers 16)
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python3 migrate.py "${args[@]}"
+
+      - name: Commit and push in batches of 10 games
+        if: always()
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config http.postBuffer 524288000
+
+          mapfile -t slugs < <(python3 -c "
+          import json, os
+          only = {s.strip() for s in os.environ.get('ONLY', '').split(',') if s.strip()}
+          for entry in json.load(open('games-manifest.json')):
+              if not only or entry['slug'] in only:
+                  print(entry['slug'])
+          ")
+          echo "Games to consider: ${#slugs[@]}"
+
+          batch_size=10
+          batch=0
+          for ((i = 0; i < ${#slugs[@]}; i += batch_size)); do
+            batch=$((batch + 1))
+            chunk=("${slugs[@]:i:batch_size}")
+            existing=()
+            for slug in "${chunk[@]}"; do
+              [ -d "$slug" ] && existing+=("$slug")
+            done
+            if [ "${#existing[@]}" -eq 0 ]; then
+              echo "Batch $batch: no downloaded directories, skipping"
+              continue
+            fi
+            git add -- "${existing[@]}"
+            if git diff --cached --quiet; then
+              echo "Batch $batch: no changes (${existing[*]}), skipping"
+              continue
+            fi
+            git commit -m "Migrate games batch $batch: ${existing[*]}"
+            # Push each batch separately; retry once after a rebase in
+            # case something else landed on main meanwhile.
+            if ! git push origin HEAD:main; then
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
+            echo "Batch $batch pushed: ${existing[*]}"
+          done
+
+      - name: Upload migration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-report
+          path: report.json
+          if-no-files-found: warn
+
+      - name: Print summary
+        if: always()
+        run: |
+          if [ ! -f report.json ]; then
+            echo "No report.json produced." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          report = json.load(open("report.json"))
+          t = report["totals"]
+          print("## Migration summary\n")
+          print(f"- Games with index.html: **{t['games_index_ok']}/{t['games']}**")
+          print(f"- Files: **{t['downloaded_files']}/{t['expected_files']}** expected "
+                f"({t['missing_count']} missing by count)")
+          print(f"- Bytes: **{t['downloaded_bytes'] / 1e6:.1f} MB** of "
+                f"{t['expected_bytes'] / 1e6:.1f} MB expected")
+          print(f"- 404 references: {t['not_found_refs']} · errors: {t['errors']} · "
+                f"largest file: {t['largest_file_bytes'] / 1e6:.1f} MB · "
+                f"duration: {t['duration_seconds']}s\n")
+          gaps = [g for g in report["games"]
+                  if (g["missing_count"] or 0) > 0 or not g["index_ok"]]
+          if gaps:
+              print("### Games with gaps (keep R2 iframe until fixed)\n")
+              print("| slug | files | expected | 404 refs | index ok |")
+              print("|---|---|---|---|---|")
+              for g in gaps:
+                  print(f"| {g['slug']} | {g['downloaded_files']} | "
+                        f"{g['expected_files']} | {len(g['not_found_refs'])} | "
+                        f"{g['index_ok']} |")
+          else:
+              print("All games match expected file counts.")
+          PY
+
+      - name: Fail if the crawler hard-failed
+        if: steps.migrate.outcome == 'failure'
+        run: |
+          echo "migrate.py exited nonzero (hard failure). Downloaded batches were still committed; see report artifact."
+          exit 1
