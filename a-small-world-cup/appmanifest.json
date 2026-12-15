@@ -1,0 +1,19 @@
+{
+	"name": "A Small World Cup",
+	"short_name": "A Small World Cup",
+	"start_url": "index.html",
+	"display": "fullscreen",
+	"orientation": "landscape",
+	"icons": [
+		{
+			"src": "icon-256.png",
+			"sizes": "144x144",
+			"type": "image/png"
+		},
+		{
+			"src": "icon-256.png",
+			"sizes": "256x256",
+			"type": "image/png"
+		}
+	]
+}
