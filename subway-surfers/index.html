@@ -1,26 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Subway Surfers</title>
     <link rel="icon" href="img/FirstAvatar.png">
-    <!-- Pinned commit = immutable jsDelivr cache; @main was branch-cached and
-         could serve stale loader/build files. Preloads start the 26MB wasm
-         build download in parallel with the loader chain instead of after it
-         (4399 -> master-loader -> poki-sdk -> unity.js -> UnityLoader -> json),
-         which left slow connections stuck on the tip screen at 0%. -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/Build/SanFrancisco.data.unityweb">
-    <link rel="preload" as="fetch" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/Build/SanFrancisco.wasm.code.unityweb">
-    <link rel="preload" as="fetch" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/Build/SanFrancisco.wasm.framework.unityweb">
-    <link rel="preload" as="fetch" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/Build/SanFrancisco.json">
-    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/4399.z.js">
-    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/master-loader.js">
-    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/unity.js">
-    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/UnityLoader.2019.2.js">
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/4399.z.js"></script>
+
+    <script type="text/javascript" src="4399.z.js"></script>
     <script>
       window.config = {
         loader: "unity",
@@ -31,14 +17,13 @@
         title: "Subway Surfers: San Francisco",
 
         unityVersion: "2019.4.18f1",
-        unityWebglBuildUrl: "https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/Build/SanFrancisco.json",
-        unityWebglLoaderUrl: "https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/UnityLoader.2019.2.js",
+        unityWebglBuildUrl: "Build/SanFrancisco.json",
 
-        /* Wasm path only: data 18,488,556 + wasm code 7,576,898 +
-           wasm framework 92,167 = 26,157,621 bytes. Was 35, which counted
-           the asm.js fallback too; those files are not in the repo (404). */
-        fileSize: 26,
+        fileSize: 35,
         cachedDecompressedFileSizes: {
+          "SanFrancisco.asm.code.unityweb": 9077143,
+          "SanFrancisco.asm.framework.unityweb": 86369,
+          "SanFrancisco.asm.memory.unityweb": 951447,
           "SanFrancisco.data.unityweb": 18323917,
           "SanFrancisco.wasm.code.unityweb": 7279617,
           "SanFrancisco.wasm.framework.unityweb": 90693,
@@ -48,7 +33,6 @@
   </head>
 
   <body>
-    <noscript>Subway Surfers needs JavaScript and WebAssembly enabled to play.</noscript>
-    <script src="https://cdn.jsdelivr.net/gh/unblockedgamesclassroom/classroom-games@9e8f46a18b01f410328511586d91d31ac3d1c3e5/subway-surfers/master-loader.js"></script>
+    <script src="master-loader.js"></script>
   </body>
 </html>
