@@ -194,3 +194,8 @@ they were NOT published on the site. Replaced in the manifest by brotato
 (8 files, req_7d 523, core Godot files complete locally 7/8) + real-car-driving
 (17 files, req_7d 457, local crawl 17/17 files, 51.2/51.2MB). Repo actual
 size ~505MB before this add, so both fit classroom-games under the 800MB target.
+
+Update 2026-12-16 (2): brotato play-verified on GitHub (arena gameplay).
+real-car-driving stalled at ~85% loading in two tests even after restoring
+original unityweb files (commit 3d703c9), so NOT published; replaced by
+wacky-flip (12 files, req_7d 373, local crawl 12/12 files).
