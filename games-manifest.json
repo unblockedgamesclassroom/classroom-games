@@ -612,15 +612,15 @@
   "expected_bytes": 577575
  },
  {
-  "slug": "temple-run-2",
-  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/temple-run-2/",
-  "expected_files": 139,
-  "expected_bytes": 29710999
+  "slug": "brotato",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/brotato/",
+  "expected_files": 8,
+  "expected_bytes": 154448548
  },
  {
-  "slug": "spelunky",
-  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spelunky/",
-  "expected_files": 231,
-  "expected_bytes": 23098101
+  "slug": "real-car-driving",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/real-car-driving/",
+  "expected_files": 17,
+  "expected_bytes": 51173920
  }
 ]

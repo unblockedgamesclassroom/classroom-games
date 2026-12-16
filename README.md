@@ -187,3 +187,10 @@ Daily add 2026-12-16: temple-run-2 (139 files, req_7d 1444) + spelunky
 gameplay at the R2 source index.html before adding. Local crawler check:
 temple-run-2 52/139 files 19.1/29.7MB, spelunky 19/231 files 11.0/23.1MB
 (missing counts are largely variant/dead files; live GitHub play-test decides).
+
+Update 2026-12-16: temple-run-2 + spelunky GitHub copies stalled/hung in
+two browser play-tests (splash/black canvas, source copies play fine), so
+they were NOT published on the site. Replaced in the manifest by brotato
+(8 files, req_7d 523, core Godot files complete locally 7/8) + real-car-driving
+(17 files, req_7d 457, local crawl 17/17 files, 51.2/51.2MB). Repo actual
+size ~505MB before this add, so both fit classroom-games under the 800MB target.
