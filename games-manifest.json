@@ -610,5 +610,17 @@
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/polybranch/",
   "expected_files": 22,
   "expected_bytes": 577575
+ },
+ {
+  "slug": "temple-run-2",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/temple-run-2/",
+  "expected_files": 139,
+  "expected_bytes": 29710999
+ },
+ {
+  "slug": "spelunky",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/spelunky/",
+  "expected_files": 231,
+  "expected_bytes": 23098101
  }
 ]

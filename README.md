@@ -181,3 +181,9 @@ to the manifest. Crawler fixes in the same push: query-string script srcs
 (`./Aground.js?version=...`) were rejected by the garbage filter, and
 `UnityLoader.instantiate(container, "get.json")` config JSON was not
 discovered. Local validation: aground 608/610 files, 1v1-lol 15/17.
+
+Daily add 2026-12-16: temple-run-2 (139 files, req_7d 1444) + spelunky
+(231 files, req_7d 852) appended to the manifest. Both play-tested to
+gameplay at the R2 source index.html before adding. Local crawler check:
+temple-run-2 52/139 files 19.1/29.7MB, spelunky 19/231 files 11.0/23.1MB
+(missing counts are largely variant/dead files; live GitHub play-test decides).
