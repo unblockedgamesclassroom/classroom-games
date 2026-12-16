@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+	<link rel="icon" href="data:,">
+	<link rel="stylesheet" href="theme/game.css">
+	<title>Wacky Flip</title>
+	<style type="text/css">
+		.jss1:before {
+			top: 0;
+			width: 100%;
+			filter: blur(16px);
+			height: 100%;
+			content: "";
+			display: block;
+			opacity: .5;
+			z-index: 0;
+			position: absolute;
+			background-size: cover;
+			background-image: url("loading.png")
+		}
+	</style>
+	<script>
+		// No-op stubs for the portal SDK hooks the game calls. No external services.
+		window.GMGameSDK = window.GMGameSDK || { init: function () { return window.GMGameSDK; }, setVersion: function () {}, trackEvent: function () {}, trackEventParams: function () {} };
+		function firebaseLogEvent(event_name) {}
+		function firebaseLogEventParameter(event_name, event_param) {}
+		function gmEvent(eventName, msg) { console.log(eventName); }
+		function gmStartGame(callbackFunction) { if (callbackFunction) callbackFunction(); }
+		function gmStartAds(callbackFunction) { if (callbackFunction) callbackFunction(); }
+		var buildUrl = "Build";
+		var loaderUrl = buildUrl + "/wacky-flip-v26080604.loader.js";
+		var config = {
+			dataUrl: buildUrl + "/wacky-flip-v26080604.data.unityweb",
+			frameworkUrl: buildUrl + "/wacky-flip-v26080604.framework.js.unityweb",
+			codeUrl: buildUrl + "/wacky-flip-v26080604.wasm.unityweb",
+			streamingAssetsUrl: "StreamingAssets",
+			companyName: "azgames.io",
+			productName: "Wacky Flip",
+			productVersion: "26080604"
+		};
+	</script>
+</head>
+
+<body>
+<div id="unity-container" style="display: none;">
+	<canvas id="unity-canvas"></canvas>
+</div>
+<div id="loadingBlock" style="">
+	<div class="jss31 jss34 jss1">
+		<div class="spinner"></div>
+		<div class="jss31 jss34 jss48" style="flex: 1 1 0%;">
+			<div class="jss32">
+				<div class="jss7 jss9 jss20 jss3">
+					<div class="jss125">
+						<div class="jss123">
+						 <img src="logo.png">
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="jss31 jss34" style="flex: 3 1 0%;">
+			<div class="jss32">
+				<div class="jss31 jss34 jss39 jss50 gameloader">
+					<div class="jss32">
+						<div class="gameloader-game-name">Wacky Flip</div>
+					</div>
+					<div class="jss32">
+						<div class="jss32 gameloader-logo">
+							<img id="game-logo" src="loading.png">
+						</div>
+					</div>
+					<div class="jss32">
+						<div>
+							<div class="gameloader-progressbar">
+								<div class="gameloader-progressbar-progress" id="progress_fill"
+									 style="width: 0%;"></div>
+							</div>
+							<div class="gameloader-progress-info">Game Loading...</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+	<script>
+		var loadStartTime = performance.now();
+		var progressElement = document.getElementById('progress_fill');
+		var container =	document.getElementById("unity-container");
+		var canvas =	document.getElementById("unity-canvas");
+		var loadingBar = document.querySelector("#loadingBlock");
+		var progressBarFull = document.querySelector("#progress_fill");
+		var progress_text = document.querySelector(".gameloader-progress-info");
+		let text_percent = "";
+		var script = document.createElement("script");
+		script.src = loaderUrl;
+		script.onload = () => {
+		createUnityInstance(canvas, config, (progress) => {
+			progressElement.style.width = 100 * progress + "%";
+			text_percent = "Downloading file: " + Math.round(progress*100) + "%";
+			progress_text.innerText = text_percent;
+			if (progress >= 99) {
+				progress_text.innerText = "Game Loading ...";
+			}
+		}).then((unityInstance) => {
+			window.unityInstance = unityInstance;
+			var _send = unityInstance.SendMessage.bind(unityInstance);
+			if (window.GMIframe) {
+				window.GMIframe._bridge = {
+				  oauthComplete: function (json) { _send("GmSoft", "OnIframeOAuthComplete", json); },
+				  logoutComplete: function (json) { _send("GmSoft", "OnIframeLogoutComplete", json); },
+				  iframeMessage: function (json) { _send("_GmIframeBridge", "OnIframeMessage", json); },
+				};
+				window.GMIframe.flushPendingBridgeCalls();
+			}
+			setTimeout(function() {
+				loadingBar.style.display = "none";
+				window.focus();
+			}, 2000);
+			container.style.display = "block";
+		}).catch((message) => {
+			alert(message);
+		});
+		};
+		document.body.appendChild(script);
+	</script>
+</body>
+</html>
