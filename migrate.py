@@ -42,7 +42,8 @@ KNOWN_EXTS = {
     "gif", "svg", "mp3", "ogg", "wav", "m4a", "mp4", "webm",
     "ttf", "otf", "woff", "woff2", "txt", "xml", "bin", "dat",
     "atlas", "skel", "pck", "bundle", "swf", "ico", "cur",
-    "manifest", "properties", "lang", "level", "map", "babylon",
+    "manifest", "webmanifest", "properties", "lang", "level", "map",
+    "babylon",
     "gltf", "glb", "fnt", "tmx", "tsx", "csv", "ini", "ktx", "basis",
     "simple", "3ds", "obj", "sfd", "pjs", "arcd", "arci",
     "projectc", "dmanifest",
@@ -51,7 +52,8 @@ KNOWN_EXTS = {
 # Extensions whose contents are scanned for further references.
 PARSE_EXTS = {
     "html", "htm", "css", "js", "mjs", "json", "txt", "xml",
-    "manifest", "properties", "lang", "map", "atlas", "level", "pjs",
+    "manifest", "webmanifest", "properties", "lang", "map", "atlas",
+    "level", "pjs",
 }
 
 MAX_PARSE_BYTES = 32 * 1024 * 1024     # don't regex-scan huge blobs
@@ -111,7 +113,7 @@ def has_known_ext(path):
 # NOTE: a regex for path tokens catastrophically backtracks on
 # minified JS (division-operator chains). Linear span scan instead.
 TOKEN_SPAN_RE = re.compile(r"[A-Za-z0-9_@+./%-]{4,240}")
-TOKEN_DIRS = ("assets/", "img/", "images/", "media/", "data/", "sounds/",
+TOKEN_DIRS = ("__ext__/", "assets/", "img/", "images/", "media/", "data/", "sounds/",
               "audio/", "fonts/", "levels/", "lang/", "graphics/",
               "music/", "sfx/", "tiles/", "maps/", "build/",
               "streamingassets/", "characters/", "ui/")
@@ -139,6 +141,9 @@ def extract_tokens(text):
                 and re.search(r"/(audio|sounds|music|sfx)/", "/" + value.lower()) \
                 and "." not in value.rsplit("/", 1)[-1]:
             out += [value + ext for ext in (".mp3", ".ogg", ".m4a")]
+            continue
+        if value.startswith("__ext__/") and has_known_ext(value):
+            out.append(value)
             continue
         parts = value.split(".")
         for i in range(1, len(parts)):
@@ -483,13 +488,20 @@ def extract_runtime_refs(text):
     # NOT discovered, deliberately: combineParts() shard loaders
     # (Among Us index.html). It builds Build/AmongUsWeb.data.part1-6,
     # .wasm.part1-9, loader/framework, StreamingAssets/aa/... and a
-    # 589,939,296-byte bundle in .part01-34 from JSDELIVR="./" --
-    # ~864 MB total, although the manifest claims 2 files / 27,528
-    # bytes. Auto-discovering those parts would pull ~864 MB into
-    # this repo (over the 800 MB target alone; ~115 plays would eat
-    # the Pages monthly bandwidth soft cap). Keep Among Us on R2;
-    # do not "fix" this by adding combineParts expansion here
-    # without a dedicated-repo + bandwidth decision first. The same
+    # 589,939,296-byte bundle in .part01-34 from
+    # JSDELIVR=new URL("./",document.baseURI) -- ~864 MB total,
+    # although the manifest claims 2 files / 27,528 bytes, which is
+    # exactly index.html + catalog-cover.webp. HEAD checks
+    # 2026-12-17: Build/ and StreamingAssets/ 404 on the R2 prefix,
+    # so the parts are NOT there to migrate; the index only works
+    # inside a play shell that points baseURI at the external shard
+    # folder (its own comment says so). Copying it to Pages without
+    # that base ships a loader that 404s every part, and even with
+    # the parts, ~864 MB breaks the 800 MB repo target and ~115
+    # plays would eat the Pages monthly bandwidth soft cap. Do not
+    # swap Among Us, and do not "fix" this by adding combineParts
+    # expansion here without locating the shard source plus a
+    # dedicated-repo + bandwidth decision first. The same
     # caution applies to external-CDN wrappers (Supercar Battle loads
     # Build/* from cdn.jsdelivr.net/gh/unbilgicox/docsgogl@main):
     # copying only index.html preserves that dependency exactly, and
@@ -698,6 +710,15 @@ def resolve(ref, base_url, prefix_url, slug):
         tail = path.split(marker, 1)[1]
         if tail:
             return prefix_url + tail, None
+    # Root-relative export paths (Sandspiel site.webmanifest icon
+    # "/assets/android-chrome-192x192.png"): the export was built
+    # for a domain root and mirrored under the prefix with the same
+    # structure, so /assets/... means <prefix>assets/... . Only
+    # known game-asset directories remap; site-root scripts such as
+    # Slope 2's /js/all.js and /favicon.ico stay dropped.
+    first = path.lstrip("/").split("/", 1)[0].lower() + "/"
+    if first in TOKEN_DIRS:
+        return prefix_url + path.lstrip("/"), None
     return None, None
 
 
