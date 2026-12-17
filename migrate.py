@@ -44,7 +44,8 @@ KNOWN_EXTS = {
     "atlas", "skel", "pck", "bundle", "swf", "ico", "cur",
     "manifest", "properties", "lang", "level", "map", "babylon",
     "gltf", "glb", "fnt", "tmx", "tsx", "csv", "ini", "ktx", "basis",
-    "simple", "3ds", "obj", "sfd", "pjs",
+    "simple", "3ds", "obj", "sfd", "pjs", "arcd", "arci",
+    "projectc", "dmanifest",
 }
 
 # Extensions whose contents are scanned for further references.
@@ -363,6 +364,12 @@ def extract_runtime_refs(text):
             assigns = dict(re.findall(
                 r"\b" + var + r"""\.([\w$]+)=["']([\w./-]{1,80})["']""",
                 window))
+            # Inline assignment inside the list itself, e.g. Moto X3M 3
+            # preloadList=[n.Objects="objects"]: the stem exists only
+            # there, not in the constructor window above.
+            assigns.update(re.findall(
+                r"\b" + var + r"""\.([\w$]+)=["']([\w./-]{1,80})["']""",
+                m.group(1) + " " + m.group(3)))
             props = re.findall(
                 r"\b" + var + r"\.([\w$]+)", m.group(1) + " " + m.group(3))
             stems = [assigns[p] for p in props if p in assigns]
@@ -389,10 +396,104 @@ def extract_runtime_refs(text):
                                suffix))
             all_stems = sorted({s for stems in stem_sets for s in stems
                                 if "/" not in s})[:200]
-            for directory, suffix in sorted(templates)[:20]:
-                probes += [directory + stem + suffix
-                           for stem in all_stems]
-            probes = probes[:800]
+            # Round-robin across templates before capping: sequential
+            # truncation starved the alphabetically-last templates
+            # (assets/sound/, assets/sounds/) whenever stems x
+            # templates exceeded the cap, losing every sound file.
+            phaser_probes = []
+            for stem in all_stems:
+                for directory, suffix in sorted(templates)[:20]:
+                    phaser_probes.append(directory + stem + suffix)
+            probes += phaser_probes[:800]
+
+    # Unity buildUrl sibling (Slope 2): buildUrl="Build" is declared
+    # but loaderUrl/dataUrl/frameworkUrl/codeUrl are bare filenames
+    # ("WebGL2Players v1.1.data.unityweb"). The browser resolves them
+    # against the page, so the bare ref is the hard reference; the
+    # Build/ sibling is only a probe for exports that keep the
+    # payloads in the build directory despite the bare config.
+    if "buildUrl" in text:
+        build_m = re.search(
+            r"""\bbuildUrl\s*=\s*(?:"([^"]{1,120})"|'([^']{1,120})')""",
+            text)
+        build_dir = ""
+        if build_m:
+            build_dir = next(g for g in build_m.groups() if g is not None)
+        if build_dir and "://" not in build_dir:
+            for m in UNITY_KEY_RE.finditer(text):
+                value = next(g for g in m.groups()[1:] if g is not None)
+                if "/" not in value and has_known_ext(value):
+                    probes.append(build_dir.rstrip("/") + "/" + value)
+
+    # Webpack chunk / wasm hash maps (Sandspiel, Rust wasm-bindgen):
+    #   ""+({}[e]||e)+"."+{1:"179d268c...",2:"a41e16eb..."}[e]+".js"
+    #   fetch(""+{22:"d6bb8247..."}[e]+".module.wasm")
+    # No quoted filename exists; the id->hash map is the only
+    # evidence. Chunk files are <id-or-name>.<hash>.js, wasm files
+    # are <hash>.module.wasm (no id prefix).
+    for m in re.finditer(
+            r"""\+\s*["']\.["']\s*\+\s*\{([\d\s:,"'a-f]+)\}\s*"""
+            r"""\[[^\]]+\]\s*\+\s*["'](\.[a-z0-9.]{2,12})["']""", text):
+        entries = re.findall(r"""(\d+)\s*:\s*["']([0-9a-f]{8,})["']""",
+                             m.group(1))
+        # Optional name map immediately before: ({1:"foo"}[e]||e)
+        window = text[max(0, m.start() - 160):m.start()]
+        name_map = {}
+        name_m = re.search(r"\{([\d\s:,\"'\w-]+)\}\s*\[[^\]]+\]\s*\|\|",
+                           window)
+        if name_m:
+            name_map = dict(re.findall(
+                r"""(\d+)\s*:\s*["']([\w-]+)["']""", name_m.group(1)))
+        refs += [f"{name_map.get(i, i)}.{h}{m.group(2)}"
+                 for i, h in entries]
+    for m in re.finditer(
+            r"""\{([\d\s:,"'a-f]+)\}\s*\[[^\]]+\]\s*\+\s*"""
+            r"""["'](\.(?:module\.)?wasm)["']""", text):
+        entries = re.findall(r"""(\d+)\s*:\s*["']([0-9a-f]{8,})["']""",
+                             m.group(1))
+        refs += [h + m.group(2) for _, h in entries]
+
+    # Defold HTML5 (Hill Climb Racing Lite): dmloader loads
+    # archive/archive_files.json (archive_location_filter prefixes
+    # "archive"), whose content[].pieces[].name are the real archive
+    # shards (game0.arcd...), plus <exe>_wasm.js built from
+    # data-exe-name. None are quoted filenames, so a plain crawl
+    # shipped only index+wasm = black screen after load.
+    if "dmloader" in text or "data-exe-name" in text:
+        refs.append("archive/archive_files.json")
+        for exe in sorted(set(re.findall(
+                r'data-exe-name\s*=\s*["\']([\w-]+)["\']', text))):
+            refs += [exe + ".wasm", exe + "_wasm.js"]
+            probes.append(exe + "_asmjs.js")
+    if '"pieces"' in text and '"content"' in text:
+        try:
+            desc = json.loads(text)
+            for entry in desc.get("content", []):
+                for piece in entry.get("pieces", []):
+                    if piece.get("name"):
+                        refs.append("archive/" + piece["name"])
+        except (ValueError, AttributeError):
+            pass
+
+    # Source maps are named only in a trailing comment, never quoted.
+    # Probe (not hard ref): many exports ship without maps.
+    for m in re.finditer(r"sourceMappingURL=([\w./-]+\.map)\b", text):
+        probes.append(m.group(1))
+
+    # NOT discovered, deliberately: combineParts() shard loaders
+    # (Among Us index.html). It builds Build/AmongUsWeb.data.part1-6,
+    # .wasm.part1-9, loader/framework, StreamingAssets/aa/... and a
+    # 589,939,296-byte bundle in .part01-34 from JSDELIVR="./" --
+    # ~864 MB total, although the manifest claims 2 files / 27,528
+    # bytes. Auto-discovering those parts would pull ~864 MB into
+    # this repo (over the 800 MB target alone; ~115 plays would eat
+    # the Pages monthly bandwidth soft cap). Keep Among Us on R2;
+    # do not "fix" this by adding combineParts expansion here
+    # without a dedicated-repo + bandwidth decision first. The same
+    # caution applies to external-CDN wrappers (Supercar Battle loads
+    # Build/* from cdn.jsdelivr.net/gh/unbilgicox/docsgogl@main):
+    # copying only index.html preserves that dependency exactly, and
+    # resolve() already drops the cross-host /Build.* references.
 
     return refs, probes
 
@@ -537,11 +638,17 @@ def clean_ref(raw):
     if len(ref) > 240 or any(c in ref for c in "(){};=<>'\""):
         return None
     basename = ref.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
-    if basename.startswith(".") or not re.fullmatch(r"[A-Za-z0-9_@%+.-]+", basename):
+    if basename.startswith(".") or not re.fullmatch(
+            r"[A-Za-z0-9_@%+. -]+", basename):
         return None
     if " " in ref and "://" not in ref:
-        # A quoted prose string, not a path (real spaces arrive %20).
-        if "/" not in ref:
+        # Spaces are real in some Unity exports (Slope 2:
+        # "WebGL2Players v1.1.data.unityweb", bare, no slash) and
+        # were silently dropped here, so the whole Unity payload
+        # never crawled. Allow them only when the name ends in a
+        # known extension; quoted prose ("Loading game files...")
+        # has no such ending and is still rejected.
+        if not has_known_ext(ref.rstrip("/")):
             return None
         ref = ref.replace(" ", "%20")
     return ref
@@ -661,7 +768,12 @@ def probe_candidates(relpaths, slug=""):
             seeds = [stem + ".data", stem + ".framework.js", stem + ".wasm",
                      stem + ".data.br", stem + ".framework.js.br",
                      stem + ".wasm.br", stem + ".data.gz",
-                     stem + ".framework.js.gz", stem + ".wasm.gz"]
+                     stem + ".framework.js.gz", stem + ".wasm.gz",
+                     # UnityWeb (gzip) payload naming, e.g. Slope 2
+                     # "WebGL2Players v1.1.data.unityweb".
+                     stem + ".data.unityweb",
+                     stem + ".framework.js.unityweb",
+                     stem + ".wasm.unityweb"]
         for seed in seeds:
             if prefix + seed not in have:
                 probes.add(prefix + seed)
