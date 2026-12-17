@@ -480,6 +480,21 @@ def extract_runtime_refs(text):
         except (ValueError, AttributeError):
             pass
 
+    # Nut Simulator: "images/nuts/"+bgNum+".jpg" numbered concat.
+    for m in re.finditer(r'["\']([\w./-]+/)["\']\s*\+\s*\w+\s*\+\s*["\'](\.[a-z0-9]{2,5})["\']', text):
+        if "nuts" in m.group(1):
+            refs += [m.group(1) + str(n) + m.group(2) for n in range(1, 31)]
+    # Recoil/Fancade Poki: patch/poki-sdk.js dynamically loads
+    # patch/poki-sdk-core-vX.Y.Z.js by concat; missing core queues
+    # PokiSDK.init() forever (Subway pattern).
+    for core in sorted(set(re.findall(r'poki-sdk-core-v[\d.]+\.js', text))):
+        refs.append("patch/" + core)
+    # Uno sprites: "./sprites/*.png" in js/main.js resolves against
+    # page root, not js/; emit root sprites probes from stem lists.
+    if "sprites/" in text:
+        for stem in sorted(set(re.findall(r'["\'](?:\./)?sprites/([\w-]+)\.png["\']', text))):
+            refs.append("sprites/" + stem + ".png")
+
     # Source maps are named only in a trailing comment, never quoted.
     # Probe (not hard ref): many exports ship without maps.
     for m in re.finditer(r"sourceMappingURL=([\w./-]+\.map)\b", text):
