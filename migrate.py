@@ -481,19 +481,54 @@ def extract_runtime_refs(text):
             pass
 
     # Nut Simulator: "images/nuts/"+bgNum+".jpg" numbered concat.
+    # Probes, not hard refs: only 1-22 exist on R2 (23-30 404), and
+    # hard refs made a complete 41/41 game look gapped.
     for m in re.finditer(r'["\']([\w./-]+/)["\']\s*\+\s*\w+\s*\+\s*["\'](\.[a-z0-9]{2,5})["\']', text):
         if "nuts" in m.group(1):
-            refs += [m.group(1) + str(n) + m.group(2) for n in range(1, 31)]
+            probes += [m.group(1) + str(n) + m.group(2) for n in range(1, 31)]
     # Recoil/Fancade Poki: patch/poki-sdk.js dynamically loads
-    # patch/poki-sdk-core-vX.Y.Z.js by concat; missing core queues
-    # PokiSDK.init() forever (Subway pattern).
+    # "patch/poki-sdk-"+(kids?"kids":"core")+"-"+version+".js" with
+    # version defaulting to a "vX.Y.Z" literal in the same file; the
+    # full core filename is never quoted, so a literal regex missed
+    # it and PokiSDK.init() queued forever (Subway pattern).
     for core in sorted(set(re.findall(r'poki-sdk-core-v[\d.]+\.js', text))):
         refs.append("patch/" + core)
-    # Uno sprites: "./sprites/*.png" in js/main.js resolves against
-    # page root, not js/; emit root sprites probes from stem lists.
+    if "poki-sdk-" in text:
+        for ver in sorted(set(re.findall(r'["\'](v\d+\.\d+\.\d+)["\']', text))):
+            refs.append("patch/poki-sdk-core-" + ver + ".js")
+            probes.append("patch/poki-sdk-kids-" + ver + ".js")
+    # Uno sprites/sounds: "./sprites/*.png|jpg" and
+    # {path:"./sounds/",filename:"click"} (+".mp3" in the loader)
+    # in js/main.js resolve against the page root, not js/.
     if "sprites/" in text:
-        for stem in sorted(set(re.findall(r'["\'](?:\./)?sprites/([\w-]+)\.png["\']', text))):
-            refs.append("sprites/" + stem + ".png")
+        for stem, ext in sorted(set(re.findall(
+                r'["\'](?:\./)?sprites/([\w-]+)\.(png|jpg)["\']', text))):
+            refs.append("sprites/" + stem + "." + ext)
+    for directory, stem in sorted(set(re.findall(
+            r'path:\s*["\']\./([\w./-]+/)["\']\s*,\s*filename:\s*["\']([\w-]+)["\']',
+            text))):
+        refs.append(directory + stem + ".mp3")
+    # Drag Racing Club (Phaser/Inlogic): "assets/imgs/"+Z+"/pak_game.png"
+    # with Z="hd" assigned in-file, plus car atlases
+    # "assets/imgs/"+Z+"/cars/"+carTypes[e]+".png|.json" where
+    # carTypes="car20 car27 ...".split(" "). The "/pak_game.png"
+    # suffix is not a bare extension, so template expansion dropped
+    # all 60 hd/car files (30/90 crawled).
+    for m in re.finditer(
+            r'["\']([\w./-]+/)["\']\s*\+\s*(\w+)\s*\+\s*["\'](/[\w./-]+\.[a-z0-9]{2,5})["\']',
+            text):
+        prefix, var, suffix = m.groups()
+        values = sorted(set(re.findall(
+            r'\b' + var + r'\s*=\s*["\']([\w-]+)["\']', text)))
+        for value in values[:4]:
+            refs.append(prefix + value + suffix)
+    car_m = re.search(r'carTypes\s*=\s*["\']([\w ]+)["\']\.split', text)
+    if car_m and "/cars/" in text:
+        dirs = sorted(set(re.findall(r'\bZ\s*=\s*["\']([\w-]+)["\']', text))) or ["hd"]
+        for directory in dirs[:2]:
+            for stem in car_m.group(1).split():
+                refs += ["assets/imgs/" + directory + "/cars/" + stem + ".png",
+                         "assets/imgs/" + directory + "/cars/" + stem + ".json"]
 
     # Source maps are named only in a trailing comment, never quoted.
     # Probe (not hard ref): many exports ship without maps.
@@ -713,7 +748,11 @@ def resolve(ref, base_url, prefix_url, slug):
         rel = path[len(prefix_path):]
         fallback = None
         # Relative ref from a nested file: also try game-root-relative.
-        if not ref.startswith(("/", "http://", "https://", "../", "./")):
+        # "./" included: strings in js/main.js ("./sprites/cards.png",
+        # Uno) resolve in the browser against the page, not the
+        # script, and excluding "./" lost the fallback to the earlier
+        # js/sprites/... 404 (seen-set dedupe kept the no-fallback copy).
+        if not ref.startswith(("/", "http://", "https://", "../")):
             root_rel = posixpath.normpath(ref.split("?")[0].split("#")[0])
             root_rel = urllib.parse.unquote(root_rel)
             if root_rel != rel and not root_rel.startswith(".."):
