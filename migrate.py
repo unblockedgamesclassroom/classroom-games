@@ -312,6 +312,22 @@ def extract_runtime_refs(text):
                     probes.append(
                         gm_dir + "Language" + code + "_" + mode + ".txt")
 
+    # Fireboy & Watergirl (Phaser/Azerion): temple atlas loads as
+    # "assets/atlasses/Temples/"+templeId+"/TempleAssets.png|json"
+    # (id from game.json, e.g. "crystal") and sounds as
+    # "assets/audio/"+Capitalised(name)+".mp3" from name arrays.
+    if "atlasses/Temples/" in text:
+        for tid in ("crystal", "forest", "ice", "light", "water", "fire"):
+            probes += [f"assets/atlasses/Temples/{tid}/TempleAssets.png",
+                       f"assets/atlasses/Temples/{tid}/TempleAssets.json"]
+        for arr in re.findall(r'\[((?:"[A-Za-z]+",?){3,})\]', text):
+            for n in re.findall(r'"([A-Za-z]+)"', arr):
+                probes.append("assets/audio/" + n[0].upper() + n[1:] + ".mp3")
+        for n in ("Death", "Diamond", "Door", "Freeze", "Melt", "Lever",
+                  "Pusher", "Platform", "Wind", "Clock", "Slider",
+                  "LightPusher", "MenuMusic"):
+            probes.append("assets/audio/" + n + ".mp3")
+
     # Construct 3 data.json: ["music",[["audio/webm; codecs=opus",
     # ".webm",243390]],false] under the "media/" project string.
     if '"project"' in text and '"media/"' in text:
