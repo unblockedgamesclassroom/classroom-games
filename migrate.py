@@ -470,6 +470,27 @@ def extract_refs(text, ext):
     for prefix in dir_prefixes:
         for name in bare_files:
             refs.append(prefix + name)
+    # Split-file mergers: fileMergerConfig {name, parts:N} + basePath,
+    # parts are 1-indexed (Geometry Dash Lite); DATA_FILE/DATA_PARTS
+    # style vars are 0-indexed under buildUrl (Superbike).
+    fm = re.search(r"fileMergerConfig\s*=\s*\{(.*?)\}\s*;", text, re.S)
+    if fm:
+        bp = re.search(r"basePath\s*:\s*['\"]([^'\"]*)['\"]", fm.group(1))
+        base = bp.group(1) if bp else ""
+        for name, parts in re.findall(
+                r"name\s*:\s*['\"]([^'\"]+)['\"]\s*,\s*parts\s*:\s*(\d+)",
+                fm.group(1)):
+            refs += [base + name + ".part%d" % i
+                     for i in range(1, int(parts) + 1)]
+    file_vars = dict(re.findall(
+        r"\b(\w+)_FILE\s*=\s*['\"]([^'\"]+)['\"]", text))
+    part_vars = dict(re.findall(r"\b(\w+)_PARTS\s*=\s*(\d+)", text))
+    build_m = re.search(r"\bbuildUrl\s*=\s*['\"]([^'\"]+)['\"]", text)
+    build_dir = (build_m.group(1).rstrip("/") + "/") if build_m else ""
+    for key, fname in file_vars.items():
+        if key in part_vars:
+            refs += [build_dir + fname + ".part%d" % i
+                     for i in range(int(part_vars[key]))]
     # Quoted strings with a known game-file extension (JS/JSON/etc.).
     # HTML/CSS attributes were already collected unfiltered above; the
     # extension filter keeps prose strings out.

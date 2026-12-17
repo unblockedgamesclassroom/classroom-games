@@ -622,5 +622,17 @@
   "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/wacky-flip/",
   "expected_files": 12,
   "expected_bytes": 59428301
+ },
+ {
+  "slug": "basket-bros-27",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/basket-bros-27/",
+  "expected_files": 128,
+  "expected_bytes": 21817305
+ },
+ {
+  "slug": "geometry-dash-lite",
+  "prefix_url": "https://assets.unblockedgamesclassroom.com/games/mirror/geometry-dash-lite/",
+  "expected_files": 37,
+  "expected_bytes": 54922338
  }
 ]

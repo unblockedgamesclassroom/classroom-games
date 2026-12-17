@@ -199,3 +199,13 @@ Update 2026-12-16 (2): brotato play-verified on GitHub (arena gameplay).
 real-car-driving stalled at ~85% loading in two tests even after restoring
 original unityweb files (commit 3d703c9), so NOT published; replaced by
 wacky-flip (12 files, req_7d 373, local crawl 12/12 files).
+
+Daily add 2026-12-17: basket-bros-27 (128 files, req_7d 4116, local crawl
+107/128 files 20.4/21.8MB) + geometry-dash-lite (37 files, req_7d 423).
+Jumbo Mario (req_7d 1464) skipped: its resources/Jumbo Mario.cch on R2 is a
+10-byte stub and the crawler finds only 4/138 files, so the GitHub copy
+would not play. Geometry Dash Lite stores its Unity data as split
+.part1/.part2 files merged at runtime (fileMergerConfig); migrate.py now
+discovers those parts (and DATA_FILE/DATA_PARTS 0-indexed parts), local
+crawl 14/37 files 31.4/54.9MB with all core parts present. Live GitHub
+play-test decides publishing.
