@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Basket Bros 27</title>
+<link rel="icon" href="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/favicon.png"/>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}
+#openfl-content{background:#000;width:100%;height:100%}
+#loading{position:absolute;z-index:15;top:60%;left:50%;transform:translate(-50%,0);background:#000;text-align:center}
+#preroll{display:none;pointer-events:none}
+</style>
+<script>
+// Self-hosted edition stubs: ads, analytics, multiplayer and sign-in are
+// removed; the game calls these globals, so no-op stubs keep it running.
+// Video/interstitial ad calls route straight to the game's own Done* callbacks.
+function SendEvent() {}
+function ShowVideo() { try { Main.DoneVideoAd(true); } catch (e) {} }
+function ShowAdBreak() { try { Main.DoneInterstitialAd(false); } catch (e) {} }
+function HideAllAds() {}
+function HideAscAd() {}
+function ShowAscAd() {}
+function AscManageAdSizes() {}
+function GamePlayStart() {}
+function GamePlayStop() {}
+function HappyTime() {}
+function SetCGInviteLink() {}
+function ShowAd1() {} function ShowAd2() {} function ShowAd3() {} function ShowAd4() {}
+function ShowAd5() {} function ShowAd6() {} function ShowAd7() {} function ShowAd8() {}
+function ShowAd9() {} function ShowAd10() {} function ShowAd11() {}
+function HideAd(divName, justClear) {
+    var d = document.getElementById(divName);
+    if (d) { if (!justClear) { d.style.display = "none"; d.style.visibility = "hidden"; } d.innerHTML = ""; }
+}
+function hidePreroll() { var p = document.getElementById("preroll"); if (p) { p.style.display = "none"; p.style.visibility = "hidden"; } }
+var userData = "";
+function triggerSignIn() {}
+function saveGameData(d) { userData = d; }
+function loadGameData() { return userData; }
+function loadGameDataAsync() {}
+function signOut() { try { Main.SignOutComplete(); } catch (e) {} }
+function isUserLoggedIn() { return false; }
+function updateStatus() {}
+</script>
+<script src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/BasketBros.js"></script>
+<script>
+window.addEventListener("touchmove", function (e) { e.preventDefault(); }, { capture: false, passive: false });
+if (window.devicePixelRatio > 2) document.getElementById("viewport").setAttribute('content', 'width=device-width, initial-scale=' + (2 / window.devicePixelRatio) + ', user-scalable=no');
+window.addEventListener('keydown', function (e) { if ((e.keyCode == 32 || e.keyCode == 38 || e.keyCode == 40) && e.target == document.body) e.preventDefault(); });
+</script>
+</head>
+<body>
+<div id="loading">
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/loading4.png"/><br/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/fbro.png"/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/bbbro.png"/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/sbro.png"/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/wbro.png"/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/kbro.png"/>
+<img src="__ext__/cdn.jsdelivr.net/gh/brodeliver/bb@17/assets/bbro.png"/>
+</div>
+<div id="openfl-content" tabindex="-1" onblur="window.focus();">
+<script>lime.embed("BasketBros", "openfl-content", 0, 0, { parameters: {} });</script>
+</div>
+<div id="preroll"></div>
+<script>
+document.addEventListener('pointerdown', function () { var c = document.getElementById('openfl-content'); if (c && document.activeElement !== c) c.focus({ preventScroll: true }); });
+setInterval(function () { if (document.activeElement && document.activeElement.tagName == "IFRAME") { document.activeElement.blur(); document.getElementById('openfl-content').focus(); } }, 1000);
+</script>
+</body>
+</html>
